@@ -35,6 +35,11 @@ uploads/
 .solace/
 .opencode/
 skills-lock.json
+/skills/
+.postplus-skills.json
+.hermes/
+.trae/
+.windsurf/
 AGENTS.md
 CLAUDE.md
 
