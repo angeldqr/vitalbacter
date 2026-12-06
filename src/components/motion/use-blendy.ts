@@ -12,6 +12,7 @@ const menosMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce
 export function useBlendy() {
   const blendy = useRef<Blendy | null>(null);
   const animados = useRef(new Set<string>());
+  const cerrando = useRef(new Set<string>());
 
   useEffect(() => {
     blendy.current = createBlendy({ animation: "dynamic" });
@@ -28,11 +29,15 @@ export function useBlendy() {
   const close = useCallback((id: string, cerrar: () => void) => {
     // Si se abrió animado, hay que deshacer la transición aunque ahora se pida menos movimiento:
     // Blendy deja el origen invisible hasta que se llama untoggle.
+    // Un cierre en curso se deja terminar: un segundo untoggle corta la animación y deja el origen estirado.
+    if (cerrando.current.has(id)) return;
     if (!blendy.current || !animados.current.delete(id)) return cerrar();
+    cerrando.current.add(id);
     let hecho = false;
     const fin = () => {
       if (hecho) return;
       hecho = true;
+      cerrando.current.delete(id);
       cerrar();
     };
     blendy.current.untoggle(id, fin);

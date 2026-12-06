@@ -7,9 +7,9 @@ import { getActiveProducts } from "@/lib/data/catalog";
 
 export function ProductosCargando() {
   return (
-    <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Cargando productos">
-      {[0, 1, 2].map((i) => (
-        <Skeleton key={i} className="h-[30rem] rounded-lg bg-bruma" />
+    <div className="grid gap-6 sm:grid-cols-2" role="status" aria-label="Cargando productos">
+      {[0, 1].map((i) => (
+        <Skeleton key={i} className="h-[30rem] rounded-3xl bg-escarcha" />
       ))}
     </div>
   );
@@ -22,8 +22,8 @@ export async function Productos() {
 
   if (products.length === 0) {
     return (
-      <div className="mt-10 max-w-[60ch] rounded-lg border border-border bg-blanco p-6">
-        <p className="font-heading text-2xl text-tinta">Estamos actualizando el catálogo</p>
+      <div className="max-w-[60ch] rounded-3xl bg-blanco p-6 ring-1 ring-border">
+        <p className="font-heading tracking-tight font-semibold text-2xl text-marino">Estamos actualizando el catálogo</p>
         <p className="mt-2">
           Por ahora no hay productos disponibles en la tienda.
           {wa && (
@@ -42,7 +42,7 @@ export async function Productos() {
   }
 
   return (
-    <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 sm:grid-cols-2">
       {products.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}

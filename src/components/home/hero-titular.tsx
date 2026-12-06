@@ -3,7 +3,7 @@
 import BlurText from "@/components/BlurText";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 
-const CLASES = "font-heading text-[2.9rem] leading-[1.02] text-ambar sm:text-6xl lg:text-7xl";
+const CLASES = "font-heading text-[3.1rem] font-semibold leading-[0.98] tracking-[-0.035em] text-marino sm:text-6xl lg:text-[5.5rem]";
 const sub = <sub className="text-[0.55em]">2</sub>;
 const conSubindice = (palabra: string) => (palabra === "H2O" ? <>H{sub}O</> : palabra);
 

@@ -32,11 +32,11 @@ export function HeroAgua({ className }: { className?: string }) {
       {animar ? (
         <RippleGrid
           lightMode
-          color="#2c6e8a"
-          opacity={0.75}
+          color="#1d5f98"
+          opacity={0.9}
           cellSize={44}
           lineWidth={1}
-          glow={0.35}
+          glow={0.5}
           autoRipple="center"
           rippleInterval={3.2}
           rippleStrength={1.25}
@@ -47,7 +47,7 @@ export function HeroAgua({ className }: { className?: string }) {
           dpr={Math.min(window.devicePixelRatio || 1, window.matchMedia("(max-width: 767px)").matches ? 1.5 : 2)}
         />
       ) : (
-        <div className="absolute inset-0 [background-image:linear-gradient(to_right,rgb(44_110_138/0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgb(44_110_138/0.18)_1px,transparent_1px)] [background-position:center] [background-size:44px_44px] [mask-image:radial-gradient(closest-side,#000_30%,transparent)]" />
+        <div className="absolute inset-0 [background-image:linear-gradient(to_right,rgb(29_95_152/0.16)_1px,transparent_1px),linear-gradient(to_bottom,rgb(29_95_152/0.16)_1px,transparent_1px)] [background-position:center] [background-size:44px_44px] [mask-image:radial-gradient(closest-side,#000_30%,transparent)]" />
       )}
     </div>
   );

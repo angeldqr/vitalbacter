@@ -18,25 +18,24 @@ export default function Home() {
       <QueEs />
       <ModoDeUso />
 
-      <section id="productos" aria-labelledby="titulo-productos" className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-        <SectionHeading id="titulo-productos" intro="En la tienda solo paga el producto. El envío se paga contra entrega a InterRapidísimo.">
-          Productos
-        </SectionHeading>
-        <Suspense fallback={<ProductosCargando />}>
-          <Productos />
-        </Suspense>
-      </section>
-
-      <ComoComprar />
-
-      <section id="resenas" aria-labelledby="titulo-resenas" className="border-b border-border bg-blanco">
-        <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-          <SectionHeading id="titulo-resenas">Compras y envíos</SectionHeading>
-          <Suspense fallback={<ResenasCargando />}>
-            <Resenas />
+      <section id="productos" aria-labelledby="titulo-productos" className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-12 md:py-24">
+        <div className="md:sticky md:top-28 md:col-span-4 md:self-start">
+          <SectionHeading id="titulo-productos" intro="En la tienda solo paga el producto. El envío se paga contra entrega a InterRapidísimo.">
+            Productos
+          </SectionHeading>
+        </div>
+        <div className="md:col-span-8">
+          <Suspense fallback={<ProductosCargando />}>
+            <Productos />
           </Suspense>
         </div>
       </section>
+
+      <ComoComprar>
+        <Suspense fallback={<ResenasCargando />}>
+          <Resenas />
+        </Suspense>
+      </ComoComprar>
 
       <Preguntas />
     </>

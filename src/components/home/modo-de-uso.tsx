@@ -1,6 +1,5 @@
 import { Apple, Hand, Pipette, ShowerHead, SprayCan, TriangleAlert } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PRECAUCIONES, USOS } from "@/data/contenido";
 
@@ -23,7 +22,7 @@ export function ModoDeUso() {
                   <TabsTrigger
                     key={u.clave}
                     value={u.clave}
-                    className="h-11 flex-none px-3 text-base text-tinta/70 data-active:text-agua-profundo group-data-horizontal/tabs:after:bottom-[-6px] after:bg-agua-profundo"
+                    className="h-11 flex-none px-3 text-base text-marino/70 data-active:text-lago group-data-horizontal/tabs:after:bottom-[-6px] after:bg-lago"
                   >
                     <Icono aria-hidden="true" className="size-5" />
                     {u.pestana}
@@ -33,23 +32,23 @@ export function ModoDeUso() {
             </TabsList>
             {USOS.map((u) => (
               <TabsContent key={u.clave} value={u.clave} className="pt-6 text-base">
-                <h3 className="font-heading text-2xl text-ambar">{u.titulo}</h3>
-                <p className="mt-3 max-w-[46ch] text-xl leading-relaxed text-tinta">{u.texto}</p>
+                <h3 className="text-2xl text-marino">{u.titulo}</h3>
+                <p className="mt-3 max-w-[46ch] text-xl leading-relaxed text-marino">{u.texto}</p>
               </TabsContent>
             ))}
           </Tabs>
 
-          <Alert role="note" className="self-start rounded-lg border-sol bg-sol/10 px-5 py-5 text-base text-tinta *:[svg]:size-6 *:[svg]:text-ambar">
-            <TriangleAlert aria-hidden="true" />
-            <AlertTitle className="font-heading text-2xl font-normal text-ambar">Antes de usarlo</AlertTitle>
-            <AlertDescription className="mt-2 text-base text-tinta">
-              <ul className="list-disc space-y-2 pl-5 marker:text-ambar">
-                {PRECAUCIONES.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            </AlertDescription>
-          </Alert>
+          <aside role="note" aria-labelledby="titulo-precauciones" className="self-start border-l-4 border-alerta/70 pl-6 text-base">
+            <h3 id="titulo-precauciones" className="flex items-center gap-2 text-2xl text-marino">
+              <TriangleAlert aria-hidden="true" className="size-6 shrink-0 text-alerta" />
+              Antes de usarlo
+            </h3>
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-marino marker:text-acero">
+              {PRECAUCIONES.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </aside>
         </div>
       </div>
     </section>
