@@ -60,6 +60,8 @@ export const orders = sqliteTable(
     wompiTransactionId: text("wompi_transaction_id"),
     paymentMethod: text("payment_method"),
     trackingNumber: text("tracking_number"),
+    // Motivo por el que el pedido necesita revisión manual del dueño (pago tardío, stock insuficiente, anulación).
+    alert: text("alert"),
     dataConsentAt: integer("data_consent_at", { mode: "timestamp_ms" }).notNull(),
     paidAt: integer("paid_at", { mode: "timestamp_ms" }),
     createdAt: createdAt(),
