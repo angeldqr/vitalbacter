@@ -7,7 +7,7 @@ Textos base para cada sección. Tono informativo y prudente: se describe el prod
 - Usar: "según el fabricante", "uso externo", "uso tradicional", "experiencias de clientes".
 - No usar: "cura", "trata", "elimina enfermedades", "sin contraindicaciones", "aniquila todo microbio", "100 % efectivo", ni nombres de enfermedades como promesa de resultado.
 - Cada sección de uso va acompañada de las precauciones.
-- Los testimonios llevan: "Experiencias individuales de clientes. Los resultados pueden variar."
+- Los testimonios publicados hablan solo de compras, entregas y atención.
 
 ## Hero
 
@@ -67,10 +67,11 @@ Cuando el pedido se despacha, le enviamos el número de guía para que pueda ras
 **¿Tiene registro sanitario?**
 **[confirmar con el dueño. Si existe, publicar el número; si no existe, no mencionar registro.]**
 
-## Reseñas y envíos
+## Compras y envíos
 
-- Título: Lo que dicen nuestros clientes
-- Nota: Experiencias individuales de clientes. Los resultados pueden variar.
+- Título: Compras y envíos
+- Solo se publican comentarios sobre compras, entregas y atención. No se publican testimonios que atribuyan resultados sobre condiciones de salud.
+- Nota: Comentarios de clientes sobre sus compras y envíos.
 - Envíos: Hemos enviado a Barranquilla y a otras ciudades del país. **[lista de ciudades por confirmar]**
 
 ## Quiénes somos
