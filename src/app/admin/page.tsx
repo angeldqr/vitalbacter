@@ -5,8 +5,15 @@ import { formatDate, formatMoney, statusLabels } from "@/lib/admin/presentation"
 import { db } from "@/lib/db";
 import { orders, ORDER_STATUSES } from "@/lib/db/schema";
 import type { OrderStatus } from "@/lib/contracts";
-import { LogoutButton } from "@/components/admin/logout-button";
 import { OrderAlert } from "@/components/admin/order-alert";
+import { PageHeading } from "@/components/admin/page-heading";
+import { StatusBadge } from "@/components/admin/status-badge";
+import { ChevronLeft, ChevronRight, Filter, ShoppingCart, TriangleAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default async function OrdersPage({ searchParams }: {
   searchParams: Promise<{ status?: string; page?: string }>;
@@ -19,24 +26,51 @@ export default async function OrdersPage({ searchParams }: {
     .orderBy(desc(orders.createdAt), desc(orders.id)).limit(51).offset((page - 1) * 50);
   const pageLink = (value: number) => `/admin?${new URLSearchParams({ ...(status ? { status } : {}), page: String(value) })}`;
   return <>
-    <div className="admin-row"><h1>Pedidos</h1><LogoutButton /></div>
-    <form className="admin-filter">
-      <label>Estado <select name="status" defaultValue={status ?? ""}>
-        <option value="">Todos los estados</option>
-        {ORDER_STATUSES.map((value) => <option key={value} value={value}>{statusLabels[value]}</option>)}
-      </select></label>
-      <button>Filtrar pedidos</button>
+    <PageHeading title="Pedidos" description="Consulta pagos, prepara los envíos y revisa las incidencias." />
+    <form className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+      <Field className="sm:max-w-64"><FieldLabel htmlFor="order-status">Estado del pedido</FieldLabel>
+        <Select name="status" defaultValue={status ?? "all"}>
+          <SelectTrigger id="order-status" className="min-h-11 w-full border-foreground/60 bg-card"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectGroup><SelectItem value="all">Todos los estados</SelectItem>
+            {ORDER_STATUSES.map((value) => <SelectItem key={value} value={value}>{statusLabels[value]}</SelectItem>)}
+          </SelectGroup></SelectContent>
+        </Select>
+      </Field>
+      <Button type="submit" variant="outline" className="min-h-11 bg-card"><Filter aria-hidden="true" />Filtrar pedidos</Button>
     </form>
-    {!rows.length ? <p>Todavía no hay pedidos con este filtro.</p> : <ul className="admin-list">
-      {rows.slice(0, 50).map((order) => <li key={order.id}><div className="admin-row">
-        <div><h2><Link href={`/admin/pedidos/${order.id}`}>{order.reference}</Link></h2>
-          <p>{order.firstName} {order.lastName} · {order.city}</p><p className="admin-muted">{formatDate(order.createdAt)}</p></div>
-        <div><p><strong>{formatMoney(order.totalCop)}</strong></p><span className="admin-status">{statusLabels[order.status]}</span></div>
-      </div><OrderAlert id={order.id} alert={order.alert} /></li>)}
-    </ul>}
-    <nav className="admin-toolbar" aria-label="Páginas de pedidos">
-      {page > 1 && <Link href={pageLink(page - 1)}>Página anterior</Link>}
-      {rows.length > 50 && <Link href={pageLink(page + 1)}>Página siguiente</Link>}
+    {rows.some((order) => order.alert) && <div className="mb-6 grid gap-3">{rows.slice(0, 50).filter((order) => order.alert).map((order) =>
+      <OrderAlert key={order.id} id={order.id} alert={order.alert} reference={order.reference} />)}</div>}
+    <Card className="gap-0">
+      <CardHeader className="gap-1 pb-5"><CardTitle><h2 className="text-lg">{status ? statusLabels[status] : "Todos los pedidos"}</h2></CardTitle>
+        <CardDescription>{rows.length ? "Abre un pedido para ver sus artículos y gestionar la entrega." : "Todavía no hay pedidos con este filtro."}</CardDescription>
+      </CardHeader>
+      <CardContent className="px-0">
+        {rows.length ? <Table className="min-w-[45rem]">
+          <TableHeader><TableRow className="bg-muted/50"><TableHead className="pl-4 sm:pl-6">Pedido y cliente</TableHead><TableHead>Estado</TableHead><TableHead>Total</TableHead><TableHead>Fecha</TableHead><TableHead className="pr-4 text-right sm:pr-6"><span className="sr-only">Acciones</span></TableHead></TableRow></TableHeader>
+          <TableBody>{rows.slice(0, 50).map((order) => <TableRow key={order.id}>
+            <TableCell className="max-w-72 whitespace-normal py-4 pl-4 sm:pl-6">
+              <Link href={`/admin/pedidos/${order.id}`} className="inline-flex items-start gap-1.5 break-all font-medium text-agua-profundo underline-offset-4 hover:underline">
+                {order.alert && <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-label="Requiere revisión" />}{order.reference}
+              </Link>
+              <p className="mt-1 text-foreground">{order.firstName} {order.lastName}</p><p className="text-muted-foreground">{order.city}</p>
+            </TableCell>
+            <TableCell><StatusBadge status={order.status} /></TableCell>
+            <TableCell className="font-semibold tabular-nums">{formatMoney(order.totalCop)}</TableCell>
+            <TableCell className="text-muted-foreground">{formatDate(order.createdAt)}</TableCell>
+            <TableCell className="pr-4 text-right sm:pr-6"><Button asChild variant="outline" className="min-h-11"><Link href={`/admin/pedidos/${order.id}`} aria-label={`Ver pedido ${order.reference}`}>Ver pedido</Link></Button></TableCell>
+          </TableRow>)}</TableBody>
+        </Table> : <div className="flex flex-col items-center gap-3 px-6 py-12 text-center text-muted-foreground"><ShoppingCart className="size-8" aria-hidden="true" /><p>Los nuevos pedidos aparecerán aquí.</p></div>}
+      </CardContent>
+    </Card>
+    {rows.length > 0 && <p className="mt-3 text-sm text-muted-foreground sm:hidden">Desliza la tabla para ver todos los datos.</p>}
+    <nav className="mt-6 flex flex-wrap items-center justify-between gap-3" aria-label="Páginas de pedidos">
+      <span className="text-sm text-muted-foreground">Página {page} · {Math.min(rows.length, 50)} pedidos</span>
+      <div className="flex gap-2">
+        {page > 1 ? <Button asChild variant="outline" className="min-h-11"><Link href={pageLink(page - 1)}><ChevronLeft aria-hidden="true" />Anterior</Link></Button>
+          : <Button variant="outline" disabled className="min-h-11"><ChevronLeft aria-hidden="true" />Anterior</Button>}
+        {rows.length > 50 ? <Button asChild variant="outline" className="min-h-11"><Link href={pageLink(page + 1)}>Siguiente<ChevronRight aria-hidden="true" /></Link></Button>
+          : <Button variant="outline" disabled className="min-h-11">Siguiente<ChevronRight aria-hidden="true" /></Button>}
+      </div>
     </nav>
   </>;
 }

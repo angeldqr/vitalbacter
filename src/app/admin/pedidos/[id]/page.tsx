@@ -1,14 +1,18 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin/session";
 import { formatDate, formatMoney, statusLabels } from "@/lib/admin/presentation";
 import { db } from "@/lib/db";
 import { orderItems, orders } from "@/lib/db/schema";
-import { changeOrderStatus } from "@/lib/actions/admin";
-import { ActionForm } from "@/components/admin/action-form";
 import { entityIdSchema } from "@/lib/admin/schemas";
 import { OrderAlert } from "@/components/admin/order-alert";
+import { PageHeading } from "@/components/admin/page-heading";
+import { StatusBadge } from "@/components/admin/status-badge";
+import { OrderActions } from "@/components/admin/order-actions";
+import { CreditCard, MessageCircle, Package, Truck, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -18,41 +22,57 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!order) notFound();
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
   return <>
-    <Link href="/admin">Volver a pedidos</Link><h1>Detalle del pedido</h1>
-    <p style={{ overflowWrap: "anywhere" }}>{order.reference}</p>
-    <p><span className="admin-status">{statusLabels[order.status]}</span> · {formatDate(order.createdAt)}</p>
+    <PageHeading title="Detalle del pedido" back={{ href: "/admin", label: "Volver a pedidos" }} action={<StatusBadge status={order.status} />} />
+    <div className="-mt-3 mb-6 space-y-1">
+      <p className="break-all text-sm font-medium">{order.reference}</p>
+      <p className="text-sm text-muted-foreground">Creado el {formatDate(order.createdAt)}</p>
+    </div>
     <OrderAlert id={order.id} alert={order.alert} />
-    <section className="admin-panel"><h2>Cliente y entrega</h2><dl className="admin-dl">
-      <dt>Nombre</dt><dd>{order.firstName} {order.lastName}</dd>
-      <dt>Documento</dt><dd>{order.idNumber}</dd>
-      <dt>Correo</dt><dd>{order.email}</dd><dt>Celular</dt><dd>{order.phone}</dd>
-      <dt>Destino</dt><dd>{order.address}, {order.city}, {order.department}</dd>
-      <dt>Notas</dt><dd>{order.notes || "Sin notas"}</dd>
-      <dt>Autorización de datos</dt><dd>{formatDate(order.dataConsentAt)}</dd>
-      <dt>Pago</dt><dd>{order.wompiTransactionId ?? "Sin confirmar"} {order.paymentMethod ?? ""}</dd>
-      <dt>Guía</dt><dd>{order.trackingNumber ?? "Sin despachar"}</dd>
-    </dl>
-      {/^[3]\d{9}$/.test(order.phone) && <p><a href={`https://wa.me/57${order.phone}`} target="_blank" rel="noopener noreferrer">Escribir al cliente por WhatsApp</a></p>}
-    </section>
-    <section className="admin-panel"><h2>Artículos</h2><div className="admin-scroll"><table className="admin-table">
-      <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th></tr></thead>
-      <tbody>{items.map((item) => <tr key={item.id}><td>{item.name}</td><td>{item.quantity}</td><td>{formatMoney(item.unitPriceCop)}</td></tr>)}</tbody>
-    </table></div><p><strong>Total: {formatMoney(order.totalCop)}</strong></p>
-      <p>El flete se paga contra entrega a InterRapidísimo.</p></section>
-    {["pending", "paid", "shipped"].includes(order.status) && <section className="admin-panel"><h2>Actualizar entrega</h2>
-      <ActionForm action={changeOrderStatus} label="Actualizar estado">
-        <input type="hidden" name="id" value={order.id} />
-        <label>Nuevo estado<select name="status" required>
-          {order.status === "paid" && <option value="shipped">Enviado</option>}
-          {order.status === "shipped" && <option value="delivered">Entregado</option>}
-          {["pending", "paid"].includes(order.status) && <option value="cancelled">Cancelado</option>}
-        </select></label>
-        <label>Número de guía (obligatorio al enviar)<input name="trackingNumber" maxLength={100} defaultValue={order.trackingNumber ?? ""} /></label>
-        {order.status === "paid" && <>
-          <p>Cancelar aquí no devuelve el dinero. Haz primero la devolución en Wompi. Al cancelar se reponen las existencias.</p>
-          <label className="admin-check"><input type="checkbox" name="refundConfirmed" />Ya confirmé la devolución del dinero, si voy a cancelar.</label>
-        </>}
-      </ActionForm>
-    </section>}
+    <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><UserRound className="size-5 text-agua-profundo" aria-hidden="true" />Cliente</h2></CardTitle></CardHeader>
+        <CardContent className="space-y-5">
+          <dl className="space-y-3">
+            <Detail label="Nombre">{order.firstName} {order.lastName}</Detail>
+            <Detail label="Documento">{order.idNumber}</Detail>
+            <Detail label="Correo">{order.email}</Detail>
+            <Detail label="Celular">{order.phone}</Detail>
+            <Detail label="Autorización de datos">{formatDate(order.dataConsentAt)}</Detail>
+          </dl>
+          {/^3\d{9}$/.test(order.phone) && <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto"><a href={`https://wa.me/57${order.phone}`} target="_blank" rel="noopener noreferrer">
+            <MessageCircle aria-hidden="true" />Escribir por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
+          </a></Button>}
+        </CardContent>
+      </Card>
+      <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><Truck className="size-5 text-agua-profundo" aria-hidden="true" />Envío</h2></CardTitle></CardHeader>
+        <CardContent><dl className="space-y-3">
+          <Detail label="Dirección">{order.address}</Detail>
+          <Detail label="Destino">{order.city}, {order.department}</Detail>
+          <Detail label="Guía">{order.trackingNumber || "Sin despachar"}</Detail>
+          <Detail label="Notas">{order.notes || "Sin notas"}</Detail>
+        </dl><p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">El flete se paga contra entrega a InterRapidísimo.</p></CardContent>
+      </Card>
+      <Card className="lg:col-span-2"><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><Package className="size-5 text-agua-profundo" aria-hidden="true" />Artículos</h2></CardTitle></CardHeader>
+        <CardContent className="px-0">
+          <Table className="min-w-[30rem]"><TableHeader><TableRow className="bg-muted/50"><TableHead className="pl-4">Producto</TableHead><TableHead>Cantidad</TableHead><TableHead>Precio unitario</TableHead><TableHead className="pr-4 text-right">Importe</TableHead></TableRow></TableHeader>
+            <TableBody>{items.map((item) => <TableRow key={item.id}><TableCell className="max-w-72 whitespace-normal py-4 pl-4">{item.name}</TableCell><TableCell>{item.quantity}</TableCell><TableCell className="tabular-nums">{formatMoney(item.unitPriceCop)}</TableCell><TableCell className="pr-4 text-right font-medium tabular-nums">{formatMoney(item.unitPriceCop * item.quantity)}</TableCell></TableRow>)}</TableBody>
+          </Table>
+          <p className="flex items-center justify-between gap-4 px-4 pt-5 text-base"><span>Total productos</span><strong className="text-xl tabular-nums">{formatMoney(order.totalCop)}</strong></p>
+        </CardContent>
+      </Card>
+      <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><CreditCard className="size-5 text-agua-profundo" aria-hidden="true" />Pago</h2></CardTitle></CardHeader>
+        <CardContent><dl className="space-y-3">
+          <Detail label="Estado">{statusLabels[order.status]}</Detail>
+          <Detail label="Transacción">{order.wompiTransactionId || "Sin confirmar"}</Detail>
+          <Detail label="Medio de pago">{order.paymentMethod || "Sin confirmar"}</Detail>
+          <Detail label="Fecha de pago">{order.paidAt ? formatDate(order.paidAt) : "Sin confirmar"}</Detail>
+          <Detail label="Total">{formatMoney(order.totalCop)}</Detail>
+        </dl></CardContent>
+      </Card>
+      <OrderActions id={order.id} status={order.status} trackingNumber={order.trackingNumber} />
+    </div>
   </>;
+}
+
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="grid gap-1 sm:grid-cols-[8rem_1fr] sm:gap-4"><dt className="text-sm text-muted-foreground">{label}</dt><dd className="min-w-0 break-words text-sm [overflow-wrap:anywhere]">{children}</dd></div>;
 }
