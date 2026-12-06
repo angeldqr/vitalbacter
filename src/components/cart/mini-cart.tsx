@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ShoppingBag, X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { reconcile, type CatalogItem } from "@/components/cart/cart-rows";
 import { useCartLines } from "@/components/cart/cart-store";
 import { useBlendy } from "@/components/motion/use-blendy";
@@ -30,6 +30,7 @@ function Icono({ total }: { total: number }) {
 /** Botón del carrito que se transforma en un mini-carrito (Blendy sobre un Dialog de Radix). Sin catálogo, enlaza a /carrito. */
 export function MiniCart({ products, total }: { products?: CatalogItem[]; total: number }) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const blendy = useBlendy();
   const lines = useCartLines();
   const label = `Carrito: ${total} ${total === 1 ? "producto" : "productos"}`;
@@ -51,7 +52,7 @@ export function MiniCart({ products, total }: { products?: CatalogItem[]; total:
     <Dialog open={open} onOpenChange={(v) => (v ? blendy.open(ID, () => setOpen(true)) : cerrar())}>
       <div data-blendy-from={ID} className="rounded-full">
         <DialogTrigger asChild>
-          <Button variant="ghost" size="icon-xl" className="relative" aria-label={label}>
+          <Button ref={trigger} variant="ghost" size="icon-xl" className="relative" aria-label={label}>
             <Icono total={total} />
           </Button>
         </DialogTrigger>
@@ -60,6 +61,11 @@ export function MiniCart({ products, total }: { products?: CatalogItem[]; total:
         data-blendy-to={ID}
         showCloseButton={false}
         style={{ animation: "none" }}
+        // El botón está en el encabezado fijo: devolverle el foco sin preventScroll hace saltar la página.
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          trigger.current?.focus({ preventScroll: true });
+        }}
         className="pointer-events-auto top-0 left-0 max-h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 rounded-none rounded-b-3xl bg-blanco p-0 text-base ring-border sm:top-[4.5rem] sm:right-[max(1.25rem,calc((100vw_-_72rem)/2_+_1.25rem))] sm:left-auto sm:w-[24rem] sm:max-w-[24rem] sm:rounded-3xl"
       >
         <div className="flex max-h-[85dvh] min-w-0 flex-col">

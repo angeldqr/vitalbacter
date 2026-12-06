@@ -8,7 +8,10 @@ import { Preguntas } from "@/components/home/preguntas";
 import { Productos, ProductosCargando } from "@/components/home/productos";
 import { QueEs } from "@/components/home/que-es";
 import { Envios, Resenas, ResenasCargando } from "@/components/home/resenas";
+import { FacebookIcon } from "@/components/facebook-icon";
 import { SectionHeading } from "@/components/section-heading";
+import { enlace } from "@/components/styles";
+import { FACEBOOK_URL } from "@/data/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -34,7 +37,24 @@ export default function Home() {
       </section>
 
       <section id="resenas" aria-labelledby="titulo-resenas" className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-        <SectionHeading id="titulo-resenas" intro="Comentarios reales de clientes en nuestra página de Facebook. Mostramos solo el nombre y la inicial del apellido.">
+        <SectionHeading
+          id="titulo-resenas"
+          intro={
+            <>
+              Comentarios reales de clientes en nuestra página de Facebook. Mostramos solo el nombre y la inicial del apellido.
+              {FACEBOOK_URL && (
+                <>
+                  {" "}
+                  <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className={`${enlace} inline-flex items-center gap-1.5`}>
+                    <FacebookIcon className="size-4 text-[#1877f2]" />
+                    Vea más en nuestra página
+                    <span className="sr-only"> de Facebook (se abre en una pestaña nueva)</span>
+                  </a>
+                </>
+              )}
+            </>
+          }
+        >
           Lo que dicen nuestros clientes
         </SectionHeading>
         <Suspense fallback={<ResenasCargando />}>

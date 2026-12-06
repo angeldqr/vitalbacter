@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ExternalLink, MapPin, MessageCircle, Scale, Store, Truck } from "lucide-react";
+import { MapPin, MessageCircle, Scale, Store, Truck } from "lucide-react";
 import { Suspense } from "react";
 import { Separator } from "@/components/ui/separator";
 import { getContacto } from "@/data/contacto";
+import { FacebookIcon } from "@/components/facebook-icon";
 import { FACEBOOK_URL, LEGAL_LINKS } from "@/data/site";
 
 const enlace = "inline-flex items-center gap-2 py-1 text-niebla/90 underline-offset-4 hover:text-sol hover:underline";
@@ -60,7 +61,7 @@ export function SiteFooter() {
           {FACEBOOK_URL && (
             <p>
               <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className={`${enlace} font-semibold`}>
-                <ExternalLink aria-hidden="true" className="size-5" />
+                <FacebookIcon className="size-5" />
                 Síganos en Facebook
                 <span className="sr-only"> (se abre en una pestaña nueva)</span>
               </a>
