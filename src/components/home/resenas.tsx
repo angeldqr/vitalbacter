@@ -45,14 +45,19 @@ function Publicacion({ src, autor }: { src: string; autor: string }) {
 
 export async function Resenas() {
   await connection();
-  const reviews = (await getPublishedReviews()).filter((r) => r.text);
+  const reviews = await getPublishedReviews();
   if (reviews.length === 0) {
     return <p className="mt-6 max-w-[60ch] text-acero">Pronto publicaremos aquí las opiniones de nuestros clientes.</p>;
   }
 
   return (
     <div className={`mt-10 ${COLUMNAS}`}>
-      {reviews.map((r) => (
+      {reviews.map((r) =>
+        !r.text && r.imagePath ? (
+          <ImagenAmpliable key={r.id} src={r.imagePath} alt={`Comentario de ${r.authorLabel}`} width={760} height={480}>
+            <p className="font-semibold text-marino">{r.authorLabel}</p>
+          </ImagenAmpliable>
+        ) : (
         <figure key={r.id} className="rounded-3xl bg-blanco p-6 ring-1 ring-border">
           <blockquote className="text-lg leading-relaxed text-marino">«{r.text}»</blockquote>
           <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -63,7 +68,8 @@ export async function Resenas() {
             {r.imagePath && <Publicacion src={r.imagePath} autor={r.authorLabel} />}
           </figcaption>
         </figure>
-      ))}
+        ),
+      )}
     </div>
   );
 }

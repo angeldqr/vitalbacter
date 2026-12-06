@@ -38,7 +38,7 @@ export function Hero() {
             />
           </div>
           <figcaption className="absolute -bottom-6 -left-4 max-w-[15rem] rounded-2xl bg-blanco/95 px-4 py-3 text-sm leading-snug text-marino shadow-lg ring-1 ring-border backdrop-blur-sm sm:-left-10 sm:max-w-[17rem]">
-            «He notado un buen resultado en pocos días de uso.»
+            «Noté un buen resultado en pocos días de uso.»
             <span className="mt-1 block text-acero">Orlando O., cliente</span>
           </figcaption>
         </figure>

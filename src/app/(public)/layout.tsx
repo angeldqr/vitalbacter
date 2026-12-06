@@ -11,7 +11,7 @@ const organizacion = {
   "@type": "Organization",
   name: SITE_NAME,
   url: SITE_URL,
-  logo: `${SITE_URL}/images/logo-vital-bacter.jpg`,
+  logo: `${SITE_URL}/images/logo-vital-bacter.webp`,
   address: { "@type": "PostalAddress", addressLocality: "Barranquilla", addressCountry: "CO" },
   ...(FACEBOOK_URL ? { sameAs: [FACEBOOK_URL] } : {}),
 };

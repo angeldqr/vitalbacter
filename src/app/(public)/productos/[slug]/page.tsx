@@ -84,7 +84,7 @@ async function Detalle({ params }: { params: PageProps<"/productos/[slug]">["par
           <p role="note" className="mt-8 flex gap-3 border-l-4 border-lago/40 py-1 pl-4 text-base text-marino">
             <Info aria-hidden="true" className="mt-1 size-5 shrink-0 text-lago" />
             <span>
-              Producto de uso externo.{" "}
+              Producto de uso externo. No reemplaza la consulta médica.{" "}
               <Link href="/#modo-de-uso" className={enlace}>
                 Vea cómo usarlo
               </Link>

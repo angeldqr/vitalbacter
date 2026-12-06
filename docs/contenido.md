@@ -5,7 +5,7 @@ Textos base para cada sección. Tono positivo y comercial: se destacan la acció
 ## Reglas de redacción
 
 - Usar: "según el fabricante", "uso externo", "uso tradicional", "experiencias de clientes".
-- No usar: "cura", "trata", "elimina enfermedades", "sin contraindicaciones", "aniquila todo microbio", "100 % efectivo", ni nombres de enfermedades como promesa de resultado.
+- No usar: "cura", "trata", "elimina enfermedades", "sin contraindicaciones", "aniquila todo microbio", "100 % efectivo". Los beneficios cosméticos (acné, impurezas, irritación) van atribuidos al fabricante o a los clientes, nunca como cura.
 - Cada sección de uso va acompañada de las precauciones.
 - Los testimonios son comentarios reales de clientes: solo nombre e inicial del apellido, y capturas con nombres y fotos ocultos.
 

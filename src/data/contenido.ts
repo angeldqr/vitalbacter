@@ -22,6 +22,7 @@ export const USOS = [
 export const PRECAUCIONES = [
   "Es de uso externo: no se ingiere. En gárgaras y buches, escupa después.",
   "Si está en embarazo o lactancia, toma medicamentos o lo va a usar en un niño, consulte antes a su médico.",
+  "No reemplaza la consulta médica. Si una molestia continúa o empeora, consulte a un profesional.",
   "Suspenda el uso si aparece irritación.",
   "Manténgase fuera del alcance de los niños. No requiere refrigeración.",
 ] as const;

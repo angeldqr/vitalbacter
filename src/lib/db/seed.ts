@@ -6,7 +6,7 @@ import { withWriteLock } from "./write-lock.ts";
 // Comentarios reales de la página de Facebook: solo nombre e inicial; las capturas tienen nombres y fotos ocultos.
 const img = (n: string) => `/images/resenas/resena-${n}.webp`;
 const RESENAS_INICIALES = [
-  { authorLabel: "Orlando O.", text: "Lo felicito por este buen producto. Gracias a él he podido controlar el acné; noté un buen resultado en pocos días de uso. Se lo recomiendo a todos: es un excelente producto.", imagePath: img("01") },
+  { authorLabel: "Orlando O.", text: "Lo felicito por este buen producto. Gracias a él he podido controlar el acné. Noté un buen resultado en pocos días de uso. Se lo recomiendo a todos: es un excelente producto.", imagePath: img("01") },
   { authorLabel: "Kelly C.", text: "Quería felicitarlo por la calidad y efectividad de su producto. Gracias a Vital Bacter he podido controlar el acné y las manchas en pocos días de uso.", imagePath: img("02") },
   { authorLabel: "Esteban P.", text: "Muy eficiente el producto. Lo he venido usando aproximadamente semana y media y he visto resultados muy satisfactorios.", imagePath: img("07") },
   { authorLabel: "Milena C.", text: "Le agradezco su seriedad y puntualidad en la entrega. Este tratamiento me ha ayudado a controlar mi problema de acné. Seguiré con ustedes.", imagePath: img("05") },
@@ -15,6 +15,8 @@ const RESENAS_INICIALES = [
   { authorLabel: "Ximena F.", text: "Muchas gracias por el envío, muy puntual.", imagePath: img("03") },
   { authorLabel: "Darío P.", text: "Pedido recibido. Gracias por su puntualidad y cumplimiento.", imagePath: img("06") },
 ].map((r, i) => ({ ...r, published: true, sort: i + 1 }));
+
+const ANTERIORES = new Set(["Clientes en la página|/images/resenas/resena-03.webp", "Cliente|/images/resenas/resena-06.webp"]);
 
 export async function seedInitialData(database: Pick<typeof db, "transaction">, environment: string | undefined) {
   return withWriteLock(() => database.transaction(async (tx) => {
@@ -38,8 +40,12 @@ export async function seedInitialData(database: Pick<typeof db, "transaction">, 
       ]);
       productsCreated = 2;
     }
-    const [existingReview] = await tx.select({ id: reviews.id }).from(reviews).limit(1);
-    if (!existingReview) await tx.insert(reviews).values(RESENAS_INICIALES);
-    return { productsCreated, reviewsCreated: existingReview ? 0 : RESENAS_INICIALES.length };
+    // Si solo están las dos reseñas de la carga anterior, se reemplazan; lo que haya creado el dueño no se toca.
+    const existing = await tx.select({ authorLabel: reviews.authorLabel, imagePath: reviews.imagePath }).from(reviews);
+    const soloAnteriores = existing.length > 0 && existing.every((r) => ANTERIORES.has(`${r.authorLabel}|${r.imagePath}`));
+    if (soloAnteriores) await tx.delete(reviews);
+    const crear = existing.length === 0 || soloAnteriores;
+    if (crear) await tx.insert(reviews).values(RESENAS_INICIALES);
+    return { productsCreated, reviewsCreated: crear ? RESENAS_INICIALES.length : 0 };
   }));
 }
