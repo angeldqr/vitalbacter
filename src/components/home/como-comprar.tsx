@@ -7,7 +7,7 @@ const PASOS = [
   { icono: Truck, titulo: "Reciba", texto: "Enviamos por InterRapidísimo. El flete se paga al recibir el paquete." },
 ];
 
-/** Pasos de compra y, debajo, lo que cuentan los clientes y los envíos ya hechos. */
+/** Pasos de compra y, debajo, los envíos ya hechos. */
 export function ComoComprar({ children }: { children?: React.ReactNode }) {
   return (
     <section id="como-comprar" aria-labelledby="titulo-comprar" className="border-y border-border bg-blanco">
@@ -34,7 +34,7 @@ export function ComoComprar({ children }: { children?: React.ReactNode }) {
           ))}
         </ol>
         {children && (
-          <div id="resenas" className="mt-16 border-t border-border pt-4">
+          <div className="mt-16 border-t border-border pt-4">
             {children}
           </div>
         )}

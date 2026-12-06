@@ -1,6 +1,9 @@
+import Image from "next/image";
 import { connection } from "next/server";
+import { MessageSquareQuote, X } from "lucide-react";
 import { ImagenAmpliable } from "@/components/imagen-ampliable";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPublishedReviews, getPublishedShipmentProofs } from "@/lib/data/catalog";
 
@@ -8,67 +11,80 @@ const COLUMNAS = "columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:bre
 
 export function ResenasCargando() {
   return (
-    <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Cargando comentarios y envíos">
+    <div className={`mt-10 ${COLUMNAS}`} role="status" aria-label="Cargando opiniones">
       {[0, 1, 2].map((i) => (
-        <Skeleton key={i} className="h-56 rounded-2xl bg-escarcha" />
+        <Skeleton key={i} className="h-44 rounded-3xl bg-escarcha" />
       ))}
     </div>
   );
 }
 
-function Autor({ label, city }: { label: string; city: string | null }) {
+/** La captura original de la publicación, con nombres y fotos ocultos. */
+function Publicacion({ src, autor }: { src: string; autor: string }) {
+  const alt = `Publicación original de ${autor}, con nombre y foto ocultos`;
   return (
-    <p className="mt-2 text-marino/80">
-      {label}
-      {city ? `, ${city}` : ""}
-    </p>
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="link" className="h-auto px-0 text-base">
+          <MessageSquareQuote aria-hidden="true" />
+          Ver la publicación<span className="sr-only"> de {autor}</span>
+        </Button>
+      </DialogTrigger>
+      <DialogContent showCloseButton={false} aria-describedby={undefined} className="max-w-[calc(100%-1.5rem)] rounded-3xl bg-blanco p-2 sm:max-w-3xl">
+        <DialogTitle className="sr-only">{alt}</DialogTitle>
+        <Image src={src} alt={alt} width={760} height={480} sizes="(min-width: 640px) 768px, 95vw" className="mx-auto h-auto max-h-[82dvh] w-auto rounded-2xl" />
+        <DialogClose asChild>
+          <Button variant="secondary" size="icon-xl" className="absolute top-3 right-3 ring-1 ring-border" aria-label="Cerrar la publicación">
+            <X aria-hidden="true" />
+          </Button>
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 export async function Resenas() {
   await connection();
-  const [reviews, proofs] = await Promise.all([getPublishedReviews(), getPublishedShipmentProofs()]);
+  const reviews = (await getPublishedReviews()).filter((r) => r.text);
+  if (reviews.length === 0) {
+    return <p className="mt-6 max-w-[60ch] text-acero">Pronto publicaremos aquí las opiniones de nuestros clientes.</p>;
+  }
 
   return (
-    <>
-      {reviews.length > 0 && (
-        <>
-          <h3 className="mt-8 text-2xl text-marino">Lo que cuentan nuestros clientes</h3>
-          <div className={`mt-6 ${COLUMNAS}`}>
-            {reviews.map((r) =>
-              r.imagePath ? (
-                <ImagenAmpliable key={r.id} src={r.imagePath} alt={r.text || "Comentario de un cliente sobre su compra o su envío"} width={760} height={480}>
-                  {r.text && <blockquote className="text-lg">{r.text}</blockquote>}
-                  {r.authorLabel && <Autor label={r.authorLabel} city={r.city} />}
-                </ImagenAmpliable>
-              ) : (
-                <Card key={r.id} className="rounded-2xl bg-niebla text-base ring-0">
-                  <CardContent className="px-4">
-                    {r.text && <blockquote className="text-lg">{r.text}</blockquote>}
-                    {r.authorLabel && <Autor label={r.authorLabel} city={r.city} />}
-                  </CardContent>
-                </Card>
-              ),
-            )}
-          </div>
-          <p className="mt-1 max-w-[70ch] text-base text-marino/85">
-            Comentarios de clientes sobre sus compras y envíos. Ocultamos nombres y fotos para proteger la privacidad de
-            quienes opinan.
-          </p>
-        </>
-      )}
+    <div className={`mt-10 ${COLUMNAS}`}>
+      {reviews.map((r) => (
+        <figure key={r.id} className="rounded-3xl bg-blanco p-6 ring-1 ring-border">
+          <blockquote className="text-lg leading-relaxed text-marino">«{r.text}»</blockquote>
+          <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <span className="font-semibold text-marino">
+              {r.authorLabel}
+              {r.city && <span className="font-normal text-acero">, {r.city}</span>}
+            </span>
+            {r.imagePath && <Publicacion src={r.imagePath} autor={r.authorLabel} />}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
 
-      <h3 className="mt-12 text-2xl text-marino first:mt-8">Envíos</h3>
+/** Comprobantes de envío publicados; sin comprobantes, un texto corto. */
+export async function Envios() {
+  await connection();
+  const proofs = await getPublishedShipmentProofs();
+  return (
+    <>
+      <h3 className="mt-8 text-2xl text-marino">Envíos</h3>
       {proofs.length > 0 ? (
         <div className={`mt-6 ${COLUMNAS}`}>
           {proofs.map((p) => (
             <ImagenAmpliable key={p.id} src={p.imagePath} alt={p.caption || `Comprobante de envío${p.city ? ` a ${p.city}` : ""}`} width={760} height={540}>
-              {(p.city || p.caption) && <p className="text-marino/85">{[p.city, p.caption].filter(Boolean).join(": ")}</p>}
+              {(p.city || p.caption) && <p className="text-acero">{[p.city, p.caption].filter(Boolean).join(": ")}</p>}
             </ImagenAmpliable>
           ))}
         </div>
       ) : (
-        <p className="mt-3 max-w-[62ch]">
+        <p className="mt-3 max-w-[62ch] text-acero">
           Hemos enviado a Barranquilla y a otras ciudades del país. Cada pedido sale con número de guía de InterRapidísimo
           para que pueda rastrearlo.
         </p>

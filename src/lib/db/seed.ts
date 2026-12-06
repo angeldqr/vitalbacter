@@ -3,6 +3,19 @@ import { products, reviews } from "./schema.ts";
 import type { db } from "./index.ts";
 import { withWriteLock } from "./write-lock.ts";
 
+// Comentarios reales de la página de Facebook: solo nombre e inicial; las capturas tienen nombres y fotos ocultos.
+const img = (n: string) => `/images/resenas/resena-${n}.webp`;
+const RESENAS_INICIALES = [
+  { authorLabel: "Orlando O.", text: "Lo felicito por este buen producto. Gracias a él he podido controlar el acné; noté un buen resultado en pocos días de uso. Se lo recomiendo a todos: es un excelente producto.", imagePath: img("01") },
+  { authorLabel: "Kelly C.", text: "Quería felicitarlo por la calidad y efectividad de su producto. Gracias a Vital Bacter he podido controlar el acné y las manchas en pocos días de uso.", imagePath: img("02") },
+  { authorLabel: "Esteban P.", text: "Muy eficiente el producto. Lo he venido usando aproximadamente semana y media y he visto resultados muy satisfactorios.", imagePath: img("07") },
+  { authorLabel: "Milena C.", text: "Le agradezco su seriedad y puntualidad en la entrega. Este tratamiento me ha ayudado a controlar mi problema de acné. Seguiré con ustedes.", imagePath: img("05") },
+  { authorLabel: "Jaime M.", text: "Buen producto. Me ha mejorado mucho el acné, si se sigue juiciosamente el tratamiento.", imagePath: img("04") },
+  { authorLabel: "Yorsiris M.", text: "Pedido recibido en menos de lo que imaginé. Gracias por la seriedad y el cumplimiento.", imagePath: img("03") },
+  { authorLabel: "Ximena F.", text: "Muchas gracias por el envío, muy puntual.", imagePath: img("03") },
+  { authorLabel: "Darío P.", text: "Pedido recibido. Gracias por su puntualidad y cumplimiento.", imagePath: img("06") },
+].map((r, i) => ({ ...r, published: true, sort: i + 1 }));
+
 export async function seedInitialData(database: Pick<typeof db, "transaction">, environment: string | undefined) {
   return withWriteLock(() => database.transaction(async (tx) => {
     await tx.run(sql`PRAGMA busy_timeout=5000`);
@@ -26,13 +39,7 @@ export async function seedInitialData(database: Pick<typeof db, "transaction">, 
       productsCreated = 2;
     }
     const [existingReview] = await tx.select({ id: reviews.id }).from(reviews).limit(1);
-    if (!existingReview) await tx.insert(reviews).values([
-      {
-        authorLabel: "Clientes en la página", text: "Comentarios de clientes sobre la puntualidad del envío.",
-        imagePath: "/images/resenas/resena-03.webp", published: true, sort: 1,
-      },
-      { authorLabel: "Cliente", text: "Pedido recibido.", imagePath: "/images/resenas/resena-06.webp", published: true, sort: 2 },
-    ]);
-    return { productsCreated, reviewsCreated: existingReview ? 0 : 2 };
+    if (!existingReview) await tx.insert(reviews).values(RESENAS_INICIALES);
+    return { productsCreated, reviewsCreated: existingReview ? 0 : RESENAS_INICIALES.length };
   }));
 }
