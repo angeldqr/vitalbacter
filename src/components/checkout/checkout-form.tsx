@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
 import { reconcile, type CatalogItem } from "@/components/cart/cart-rows";
-import { useCartLines, useHydrated } from "@/components/cart/cart-store";
+import { rememberOrder, useCartLines, useHydrated } from "@/components/cart/cart-store";
 import { checkoutSchema, normalizePhone } from "@/components/checkout/schema";
 import divipola from "@/data/divipola.json";
 import { formatCop } from "@/data/format";
+import { MAX_POR_PRODUCTO } from "@/data/limites";
 import { createOrder } from "@/lib/actions/checkout";
 import type { CheckoutInput } from "@/lib/contracts";
 
@@ -42,7 +43,12 @@ function Campo({ id, label, error, hint, children }: { id: string; label: string
 export function CheckoutForm({ products }: { products: CatalogItem[] }) {
   const lines = useCartLines();
   const hydrated = useHydrated();
-  const { rows, total } = reconcile(lines, products);
+  const { rows, unavailable, adjusted, total } = reconcile(lines, products);
+  // El pedido se envía con lo que hay en el catálogo; si eso difiere del carrito, la persona debe confirmarlo.
+  const hayCambios = unavailable.length > 0 || adjusted.length > 0;
+  const firmaCambios = JSON.stringify([unavailable, adjusted]);
+  const [cambiosConfirmados, setCambiosConfirmados] = useState<string | null>(null);
+  const confirmado = !hayCambios || cambiosConfirmados === firmaCambios;
 
   const [v, setV] = useState(INICIAL);
   const [errores, setErrores] = useState<Errores>({});
@@ -76,6 +82,12 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
     if (enviando) return;
     setErrorServidor(null);
 
+    if (!confirmado) {
+      setErrorServidor("Confirme los cambios en su pedido o vuelva al carrito para revisarlos.");
+      document.getElementById("confirmar-cambios")?.focus();
+      return;
+    }
+
     const parsed = checkoutSchema.safeParse({ ...v, phone: normalizePhone(v.phone), notes: v.notes || undefined });
     if (!parsed.success) {
       const campos = z.flattenError(parsed.error).fieldErrors as Record<string, string[] | undefined>;
@@ -90,11 +102,10 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
 
     setEnviando(true);
     try {
-      const result = await createOrder({
-        ...parsed.data,
-        lines: rows.map((r) => ({ productId: r.product.id, quantity: r.quantity })),
-      });
+      const sent = rows.map((r) => ({ productId: r.product.id, quantity: r.quantity }));
+      const result = await createOrder({ ...parsed.data, lines: sent });
       if (result.ok) {
+        rememberOrder(result.reference, sent);
         window.location.assign(result.checkoutUrl);
         return;
       }
@@ -113,6 +124,34 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
   return (
     <form onSubmit={enviar} noValidate className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem]">
       <div className="space-y-10">
+        {hayCambios && (
+          <section aria-labelledby="titulo-cambios" className="border-l-4 border-sol bg-blanco p-5">
+            <h2 id="titulo-cambios" className="font-display text-2xl text-tinta">Cambiamos su pedido según las existencias</h2>
+            <ul className="mt-3 list-disc space-y-1 pl-5">
+              {unavailable.map((u) => (
+                <li key={u.productId}>{u.name ?? "Un producto"}: ya no está disponible y se quitó del pedido.</li>
+              ))}
+              {adjusted.map((a) => (
+                <li key={a.name}>
+                  {a.name}: pidió {a.from} y quedan {a.to}
+                  {a.to === MAX_POR_PRODUCTO ? " (máximo por pedido)" : " disponibles"}.
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex items-start gap-3">
+              <input
+                id="confirmar-cambios"
+                type="checkbox"
+                className="mt-1 size-6 shrink-0 accent-agua-profundo"
+                checked={cambiosConfirmados === firmaCambios}
+                onChange={(e) => setCambiosConfirmados(e.target.checked ? firmaCambios : null)}
+              />
+              <label htmlFor="confirmar-cambios">Entiendo los cambios y quiero continuar con este pedido.</label>
+            </div>
+            <Link href="/carrito" className="enlace mt-3 inline-block font-semibold">Volver al carrito para revisarlo</Link>
+          </section>
+        )}
+
         {(hayErrores || errorServidor) && (
           <div role="alert" className="border-l-4 border-alerta bg-blanco p-4 font-semibold text-alerta">
             {errorServidor ?? "Revise los campos marcados en rojo para continuar."}
@@ -212,6 +251,12 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
             </li>
           ))}
         </ul>
+        {errores.lines && (
+          <p id="campo-lines-error" className="mt-3 font-semibold text-alerta">
+            Revise los artículos y cantidades de su pedido (máximo {MAX_POR_PRODUCTO} por producto).{" "}
+            <Link href="/carrito" className="enlace">Corregir en el carrito</Link>
+          </p>
+        )}
         <p className="mt-4 flex items-baseline justify-between gap-4 border-t border-tinta/15 pt-4 text-xl">
           <span>Total productos</span>
           <strong className="font-display text-3xl text-tinta">{formatCop(total)}</strong>

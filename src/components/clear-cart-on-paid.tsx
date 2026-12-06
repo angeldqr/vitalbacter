@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { clearCart } from "@/components/cart/cart-store";
+import { settlePaidOrder } from "@/components/cart/cart-store";
 
-/** Vacía el carrito una vez que el pago quedó aprobado. */
-export function ClearCartOnPaid() {
+/** Quita del carrito lo que se pagó en este pedido. Solo funciona con la referencia que este navegador envió. */
+export function ClearCartOnPaid({ reference }: { reference: string }) {
   useEffect(() => {
-    clearCart();
-  }, []);
+    settlePaidOrder(reference);
+  }, [reference]);
   return null;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ClearCartOnPaid } from "@/components/clear-cart-on-paid";
 import { formatCop } from "@/data/format";
@@ -10,12 +11,12 @@ import { getOrderStatus } from "@/lib/data/orders";
 
 export const metadata: Metadata = { title: "Estado de su pedido", robots: { index: false } };
 
-type Resultado = "aprobado" | "pendiente" | "rechazado" | "cancelado";
+type Resultado = "pagado" | "enviado" | "entregado" | "pendiente" | "rechazado" | "cancelado";
 
 const RESULTADO: Record<OrderStatus, Resultado> = {
-  paid: "aprobado",
-  shipped: "aprobado",
-  delivered: "aprobado",
+  paid: "pagado",
+  shipped: "enviado",
+  delivered: "entregado",
   pending: "pendiente",
   declined: "rechazado",
   error: "rechazado",
@@ -24,10 +25,22 @@ const RESULTADO: Record<OrderStatus, Resultado> = {
 };
 
 const TEXTOS: Record<Resultado, { titulo: string; cuerpo: string; borde: string }> = {
-  aprobado: {
+  pagado: {
     titulo: "Pago aprobado",
     cuerpo:
-      "Recibimos su pedido. Cuando lo despachemos le enviaremos el número de guía de InterRapidísimo para que lo rastree. El envío se paga al recibir el paquete.",
+      "Recibimos su pago. Pronto despacharemos su pedido y le avisaremos por correo con el número de guía de InterRapidísimo. El envío se paga al recibir el paquete.",
+    borde: "border-agua-profundo",
+  },
+  enviado: {
+    titulo: "Pedido despachado",
+    cuerpo:
+      "Su pedido va en camino con InterRapidísimo. Revise su correo: allí le enviamos el número de guía para rastrearlo. El envío se paga al recibir el paquete.",
+    borde: "border-agua-profundo",
+  },
+  entregado: {
+    titulo: "Pedido entregado",
+    cuerpo:
+      "Marcamos su pedido como entregado. Si algo no llegó como esperaba, escríbanos con su número de pedido y lo revisamos.",
     borde: "border-agua-profundo",
   },
   pendiente: {
@@ -49,21 +62,34 @@ const TEXTOS: Record<Resultado, { titulo: string; cuerpo: string; borde: string 
   },
 };
 
+/** El contacto es un extra: si falla su lectura, la página sigue mostrando el estado. */
+async function enlaceWhatsApp(texto: string): Promise<string | null> {
+  try {
+    return (await getContacto()).whatsapp(texto);
+  } catch (error) {
+    unstable_rethrow(error);
+    return null;
+  }
+}
+
 async function Estado({ params, searchParams }: { params: PageProps<"/pedido/[ref]">["params"]; searchParams: PageProps<"/pedido/[ref]">["searchParams"] }) {
   const { ref } = await params;
   const sp = await searchParams;
   const id = typeof sp.id === "string" ? sp.id : undefined;
 
+  await connection(); // fuera del try: no debe tragarse la señal de Next en el prerender
+
   let pedido: PublicOrderStatus | null = null;
   let fallo = false;
   try {
     pedido = await getOrderStatus(ref, id);
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     fallo = true;
   }
   if (!fallo && !pedido) notFound();
 
-  const wa = (await getContacto()).whatsapp(`Hola, quiero consultar mi pedido ${ref}.`);
+  const wa = await enlaceWhatsApp(`Hola, quiero consultar mi pedido ${ref}.`);
 
   if (fallo || !pedido) {
     return (
@@ -82,7 +108,9 @@ async function Estado({ params, searchParams }: { params: PageProps<"/pedido/[re
 
   return (
     <>
-      {resultado === "aprobado" && <ClearCartOnPaid />}
+      {(resultado === "pagado" || resultado === "enviado" || resultado === "entregado") && (
+        <ClearCartOnPaid reference={pedido.reference} />
+      )}
       <div className={`mt-8 max-w-[62ch] border-l-8 bg-blanco p-6 ${t.borde}`} role="status">
         <p className="font-display text-3xl text-tinta">{t.titulo}</p>
         <p className="mt-3">{t.cuerpo}</p>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { addToCart, useCartLines } from "@/components/cart/cart-store";
+import { MAX_POR_PRODUCTO } from "@/data/limites";
 
 export function AddToCartButton({ productId, stock, name }: { productId: number; stock: number; name: string }) {
   const enCarrito = useCartLines().find((l) => l.productId === productId)?.quantity ?? 0;
@@ -16,7 +17,7 @@ export function AddToCartButton({ productId, stock, name }: { productId: number;
     );
   }
 
-  const completo = enCarrito >= stock;
+  const completo = enCarrito >= Math.min(stock, MAX_POR_PRODUCTO);
 
   return (
     <div>

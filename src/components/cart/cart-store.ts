@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { MAX_POR_PRODUCTO } from "@/data/limites";
 import type { CartLine } from "@/lib/contracts";
 
 // Carrito en localStorage. Solo guarda producto y cantidad; precios y existencias se leen del catálogo.
@@ -20,7 +21,9 @@ const esLinea = (l: unknown): l is CartLine =>
 function leer(): CartLine[] {
   try {
     const data: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(data) ? data.filter(esLinea) : VACIO;
+    return Array.isArray(data)
+      ? data.filter(esLinea).map((l) => ({ ...l, quantity: Math.min(l.quantity, MAX_POR_PRODUCTO) }))
+      : VACIO;
   } catch {
     return VACIO;
   }
@@ -70,8 +73,9 @@ export function useHydrated(): boolean {
 
 export const cartCount = (l: CartLine[]) => l.reduce((n, x) => n + x.quantity, 0);
 
-/** Suma una unidad sin superar `max` (existencias). Devuelve false si ya no caben más. */
-export function addToCart(productId: number, max: number): boolean {
+/** Suma una unidad sin superar `max` (existencias) ni el máximo por producto. Devuelve false si ya no caben más. */
+export function addToCart(productId: number, stock: number): boolean {
+  const max = Math.min(stock, MAX_POR_PRODUCTO);
   const actual = getSnapshot();
   const enCarrito = actual.find((l) => l.productId === productId)?.quantity ?? 0;
   if (enCarrito >= max) return false;
@@ -84,7 +88,7 @@ export function addToCart(productId: number, max: number): boolean {
 }
 
 export function setQuantity(productId: number, quantity: number) {
-  const q = Math.floor(quantity);
+  const q = Math.min(Math.floor(quantity), MAX_POR_PRODUCTO);
   guardar(
     q <= 0
       ? getSnapshot().filter((l) => l.productId !== productId)
@@ -94,3 +98,50 @@ export function setQuantity(productId: number, quantity: number) {
 
 export const removeFromCart = (productId: number) => setQuantity(productId, 0);
 export const clearCart = () => guardar([]);
+
+// Pedidos recién creados: cada referencia recuerda qué líneas se enviaron, para vaciar solo esas cuando se pague.
+const KEY_PEDIDOS = "vitalbacter:pedidos-enviados:v1";
+type PedidosEnviados = Record<string, CartLine[]>;
+
+function leerPedidos(): PedidosEnviados {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(KEY_PEDIDOS) ?? "{}");
+    return typeof data === "object" && data !== null && !Array.isArray(data) ? (data as PedidosEnviados) : {};
+  } catch {
+    return {};
+  }
+}
+
+function guardarPedidos(pedidos: PedidosEnviados) {
+  try {
+    localStorage.setItem(KEY_PEDIDOS, JSON.stringify(pedidos));
+  } catch {
+    // Sin almacenamiento: el carrito se quedará como está.
+  }
+}
+
+/** Se llama al crear el pedido, con la referencia que devolvió el servidor y las líneas enviadas. */
+export function rememberOrder(reference: string, sent: CartLine[]) {
+  const pedidos = leerPedidos();
+  const recientes = Object.entries(pedidos).slice(-4); // solo los últimos 5 pedidos
+  guardarPedidos({ ...Object.fromEntries(recientes), [reference]: sent });
+}
+
+/**
+ * Se llama cuando /pedido/[ref] está pagado. Solo actúa si esta referencia salió de este navegador y solo una vez:
+ * quita del carrito las unidades que se pagaron y deja lo que se haya agregado después.
+ */
+export function settlePaidOrder(reference: string) {
+  const pedidos = leerPedidos();
+  const sent = pedidos[reference];
+  if (!sent) return;
+  delete pedidos[reference];
+  guardarPedidos(pedidos);
+  const restante = getSnapshot()
+    .map((l) => {
+      const pagado = sent.find((s) => s.productId === l.productId)?.quantity ?? 0;
+      return { ...l, quantity: l.quantity - pagado };
+    })
+    .filter((l) => l.quantity > 0);
+  guardar(restante);
+}

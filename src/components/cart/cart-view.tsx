@@ -5,6 +5,7 @@ import Link from "next/link";
 import { reconcile, type CatalogItem } from "@/components/cart/cart-rows";
 import { removeFromCart, setQuantity, useCartLines, useHydrated } from "@/components/cart/cart-store";
 import { formatCop, productImageSrc } from "@/data/format";
+import { MAX_POR_PRODUCTO } from "@/data/limites";
 
 const paso = "grid size-12 place-items-center rounded-md border-2 border-tinta text-2xl font-bold hover:bg-bruma disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -45,7 +46,7 @@ export function CartView({ products }: { products: CatalogItem[] }) {
                       <span aria-hidden="true">−</span>
                     </button>
                     <output className="min-w-8 text-center text-xl font-bold" aria-live="polite">{quantity}</output>
-                    <button type="button" className={paso} disabled={quantity >= product.stock} onClick={() => setQuantity(product.id, quantity + 1)} aria-label={`Agregar una unidad de ${product.name}`}>
+                    <button type="button" className={paso} disabled={quantity >= Math.min(product.stock, MAX_POR_PRODUCTO)} onClick={() => setQuantity(product.id, quantity + 1)} aria-label={`Agregar una unidad de ${product.name}`}>
                       <span aria-hidden="true">+</span>
                     </button>
                   </div>
