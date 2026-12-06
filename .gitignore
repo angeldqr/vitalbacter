@@ -34,6 +34,7 @@ next-env.d.ts
 .claude/
 .solace/
 .opencode/
+.mcp.json
 skills-lock.json
 /skills/
 .postplus-skills.json
