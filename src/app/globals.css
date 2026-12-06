@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-plata: #eef2f3;
+  --color-tinta: #1d2b33;
+  --color-agua: #2c6e8a;
+  --color-ambar: #8a4314;
+  --color-sol: #f4c21b;
+  --color-blanco: #ffffff;
+  --font-display: var(--font-young-serif);
+  --font-sans: var(--font-atkinson);
+}
+
+body {
+  background: var(--color-plata);
+  color: var(--color-tinta);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
