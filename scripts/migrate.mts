@@ -8,6 +8,10 @@ const path = process.env.DATABASE_PATH ?? "data/vitalbacter.db";
 mkdirSync(dirname(path), { recursive: true });
 
 const client = createClient({ url: `file:${path}` });
-await migrate(drizzle(client), { migrationsFolder: "drizzle" });
-client.close();
-console.log("Migraciones aplicadas");
+try {
+  await client.executeMultiple("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;");
+  await migrate(drizzle(client), { migrationsFolder: "drizzle" });
+  console.log("Migraciones aplicadas");
+} finally {
+  client.close();
+}
