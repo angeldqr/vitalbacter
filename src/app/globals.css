@@ -4,15 +4,207 @@
   --color-plata: #eef2f3;
   --color-tinta: #1d2b33;
   --color-agua: #2c6e8a;
+  --color-agua-profundo: #1d5870;
   --color-ambar: #8a4314;
   --color-sol: #f4c21b;
   --color-blanco: #ffffff;
+  --color-bruma: #dde7eb;
+  --color-noche: #121c22;
+  --color-alerta: #9b2c1f;
   --font-display: var(--font-young-serif);
   --font-sans: var(--font-atkinson);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
   background: var(--color-plata);
   color: var(--color-tinta);
   font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+/* Foco visible en todo el sitio; sobre fondos oscuros cambia de color. */
+:focus-visible {
+  outline: 3px solid var(--color-agua-profundo);
+  outline-offset: 3px;
+}
+.sobre-oscuro :focus-visible {
+  outline-color: var(--color-sol);
+}
+
+::selection {
+  background: var(--color-sol);
+  color: var(--color-tinta);
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.65rem 1.4rem;
+    border-radius: 0.375rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-sol {
+    background: var(--color-sol);
+    color: var(--color-tinta);
+    box-shadow: inset 0 -3px 0 rgb(29 43 51 / 0.22);
+  }
+  .btn-sol:hover:not(:disabled) {
+    background: #ffd43d;
+  }
+  .btn-linea {
+    border: 2px solid var(--color-tinta);
+    color: var(--color-tinta);
+    background: transparent;
+  }
+  .btn-linea:hover:not(:disabled) {
+    background: var(--color-tinta);
+    color: var(--color-plata);
+  }
+
+  .enlace {
+    color: var(--color-agua-profundo);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .enlace:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .campo {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0.85rem;
+    border: 2px solid rgb(29 43 51 / 0.55);
+    border-radius: 0.375rem;
+    background: var(--color-blanco);
+    color: var(--color-tinta);
+    font: inherit;
+  }
+  .campo:disabled {
+    background: var(--color-bruma);
+    cursor: not-allowed;
+  }
+  .campo[aria-invalid="true"] {
+    border-color: var(--color-alerta);
+  }
+
+  /* Titulares: serif de etiqueta de botica. */
+  .titular {
+    font-family: var(--font-display), Georgia, serif;
+    color: var(--color-ambar);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  /* Documentos legales: texto largo con subtítulos, listas y enlaces. */
+  .legal {
+    max-width: 68ch;
+  }
+  .legal h2 {
+    margin-top: 2.5rem;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: 1.65rem;
+    line-height: 1.2;
+    color: var(--color-ambar);
+  }
+  .legal h3 {
+    margin-top: 1.5rem;
+    font-weight: 700;
+  }
+  .legal p,
+  .legal ul,
+  .legal ol,
+  .legal dl {
+    margin-top: 1rem;
+  }
+  .legal ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+  .legal ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .legal li + li {
+    margin-top: 0.5rem;
+  }
+  .legal a {
+    color: var(--color-agua-profundo);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .legal dt {
+    font-weight: 700;
+  }
+  .legal dd {
+    margin-bottom: 0.75rem;
+  }
+
+  /* Texto corrido: renglones de menos de 70 caracteres. */
+  .prosa {
+    max-width: 62ch;
+  }
+  .prosa > * + * {
+    margin-top: 1rem;
+  }
+}
+
+/* Único momento de movimiento: anillos de agua que se abren al cargar la portada y quedan fijos. */
+.anillo {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  border: 1px solid rgb(150 205 228 / 0.7);
+  transform: translate(-50%, -50%) scale(var(--escala));
+  opacity: 0.22;
+  animation: anillo 3.6s cubic-bezier(0.16, 0.7, 0.2, 1) var(--demora) both;
+}
+@keyframes anillo {
+  from {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0.8;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(var(--escala));
+    opacity: 0.22;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }
