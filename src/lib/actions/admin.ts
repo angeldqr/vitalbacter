@@ -1,0 +1,128 @@
+"use server";
+
+import { and, eq, sql } from "drizzle-orm";
+import { revalidatePath, updateTag } from "next/cache";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/admin/session";
+import { entityIdSchema, productSchema, reviewSchema, shipmentSchema } from "@/lib/admin/schemas";
+import type { AdminResult } from "@/lib/admin/presentation";
+import { db } from "@/lib/db";
+import { orderItems, orders, products, reviews, settings, shipmentProofs } from "@/lib/db/schema";
+import { assertAdminTransition } from "@/lib/domain/order-state";
+import { DomainError } from "@/lib/domain/errors";
+import { after } from "next/server";
+import { notifyShippedOrder } from "@/lib/notify";
+
+function failure(error: unknown): AdminResult {
+  if (error instanceof z.ZodError) return { ok: false, message: error.issues[0]?.message ?? "Revisa los datos." };
+  if (error instanceof DomainError) return { ok: false, message: error.message };
+  console.error("admin: no se pudo guardar el cambio");
+  return { ok: false, message: "No se pudo guardar. Revisa los datos y que el identificador no esté repetido." };
+}
+function values(form: FormData) {
+  return { ...Object.fromEntries(form), active: form.get("active") === "on", published: form.get("published") === "on" };
+}
+function optionalId(form: FormData) {
+  return form.get("id") ? entityIdSchema.parse(form.get("id")) : null;
+}
+
+export async function saveProduct(form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  try {
+    const data = productSchema.parse(values(form));
+    const id = optionalId(form);
+    const value = { ...data, imagePath: data.imagePath || null };
+    if (id) {
+      const rows = await db.update(products).set(value).where(eq(products.id, id)).returning({ id: products.id });
+      if (!rows.length) throw new DomainError("El producto ya no existe.");
+    } else await db.insert(products).values(value);
+    updateTag("products");
+    revalidatePath("/admin/productos");
+    return { ok: true, message: "Producto guardado.", destination: "/admin/productos" };
+  } catch (error) { return failure(error); }
+}
+
+export async function saveReview(form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  try {
+    const data = reviewSchema.parse(values(form));
+    const id = optionalId(form);
+    const value = { ...data, imagePath: data.imagePath || null, city: data.city || null };
+    if (id) {
+      const rows = await db.update(reviews).set(value).where(eq(reviews.id, id)).returning({ id: reviews.id });
+      if (!rows.length) throw new DomainError("La reseña ya no existe.");
+    } else await db.insert(reviews).values(value);
+    updateTag("reviews");
+    revalidatePath("/admin/resenas");
+    return { ok: true, message: "Reseña guardada." };
+  } catch (error) { return failure(error); }
+}
+
+export async function saveShipment(form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  try {
+    const data = shipmentSchema.parse(values(form));
+    const id = optionalId(form);
+    const value = { ...data, city: data.city || null };
+    if (id) {
+      const rows = await db.update(shipmentProofs).set(value).where(eq(shipmentProofs.id, id)).returning({ id: shipmentProofs.id });
+      if (!rows.length) throw new DomainError("El comprobante ya no existe.");
+    } else await db.insert(shipmentProofs).values(value);
+    updateTag("shipments");
+    revalidatePath("/admin/envios");
+    return { ok: true, message: "Comprobante guardado." };
+  } catch (error) { return failure(error); }
+}
+
+export async function changeOrderStatus(form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  try {
+    const input = z.object({
+      id: entityIdSchema, status: z.enum(["shipped", "delivered", "cancelled"]),
+      trackingNumber: z.string().trim().max(100).regex(/^[a-zA-Z0-9 -]*$/, "Revisa el número de guía."),
+      refundConfirmed: z.boolean(),
+    }).parse({ ...Object.fromEntries(form), refundConfirmed: form.get("refundConfirmed") === "on" });
+    const result = await db.transaction(async (tx) => {
+      const [order] = await tx.select().from(orders).where(eq(orders.id, input.id)).limit(1);
+      if (!order) throw new DomainError("Pedido no encontrado.");
+      assertAdminTransition(order.status, input.status, input.trackingNumber);
+      if (order.status === "paid" && input.status === "cancelled") {
+        if (!input.refundConfirmed) throw new DomainError("Confirma primero la devolución del dinero en Wompi.");
+        const items = await tx.select().from(orderItems).where(eq(orderItems.orderId, order.id));
+        for (const item of items) {
+          if (item.productId) await tx.update(products).set({ stock: sql`${products.stock} + ${item.quantity}` })
+            .where(eq(products.id, item.productId));
+        }
+      }
+      const [updated] = await tx.update(orders).set({
+        status: input.status,
+        ...(input.status === "shipped" ? { trackingNumber: input.trackingNumber } : {}),
+      }).where(and(eq(orders.id, order.id), eq(orders.status, order.status))).returning();
+      if (!updated) throw new DomainError("El pedido cambió. Recarga la página.");
+      return updated;
+    });
+    if (result.status === "shipped") after(() => notifyShippedOrder(result));
+    updateTag("products");
+    revalidatePath("/admin");
+    revalidatePath(`/admin/pedidos/${input.id}`);
+    return { ok: true, message: "Estado del pedido actualizado." };
+  } catch (error) { return failure(error); }
+}
+
+export async function saveSettings(form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  try {
+    const input = z.object({
+      whatsapp: z.string().trim().regex(/^(?:57)?3\d{9}$|^$/, "Usa un celular colombiano o deja vacío."),
+      contactText: z.string().trim().max(1000),
+    }).parse(Object.fromEntries(form));
+    await db.transaction(async (tx) => {
+      for (const [key, value] of Object.entries(input)) {
+        await tx.insert(settings).values({ key, value }).onConflictDoUpdate({ target: settings.key, set: { value } });
+      }
+    });
+    updateTag("settings");
+    revalidatePath("/admin/ajustes");
+    return { ok: true, message: "Ajustes guardados." };
+  } catch (error) { return failure(error); }
+}
