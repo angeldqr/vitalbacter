@@ -1,0 +1,49 @@
+# dependencias y builds
+node_modules/
+.pnpm-store/
+.next/
+.next-*/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# datos locales
+/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+uploads/
+
+# material crudo
+/assets/
+
+# herramientas locales
+.ai/
+.agents/
+.claude/
+.solace/
+.opencode/
+skills-lock.json
+AGENTS.md
+CLAUDE.md
+
+# sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.log
+npm-debug.log*
+pnpm-debug.log*
