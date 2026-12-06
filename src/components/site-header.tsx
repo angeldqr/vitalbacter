@@ -21,7 +21,7 @@ export function SiteHeader({ products }: { products?: CatalogItem[] }) {
     <header className="sticky top-0 z-40 border-b border-border bg-blanco/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-5 py-2">
         <Link href="/" className="shrink-0 rounded-md" aria-label="Vital Bacter H2O, ir al inicio">
-          <Image src="/images/logo-vital-bacter.jpg" alt="" width={550} height={460} priority className="h-12 w-auto" />
+          <Image src="/images/logo-vital-bacter.webp" alt="" width={533} height={445} priority className="h-14 w-auto md:h-16" />
         </Link>
 
         <nav aria-label="Principal" className="ml-auto hidden items-center lg:flex">

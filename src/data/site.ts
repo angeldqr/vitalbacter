@@ -21,10 +21,10 @@ export const COMERCIANTE = {
 };
 
 export const NAV_LINKS = [
-  { href: "/#que-es", label: "¿Qué es?" },
-  { href: "/#modo-de-uso", label: "Modo de uso" },
   { href: "/#productos", label: "Productos" },
-  { href: "/#resenas", label: "Compras y envíos" },
+  { href: "/#resenas", label: "Opiniones" },
+  { href: "/#modo-de-uso", label: "Modo de uso" },
+  { href: "/#que-es", label: "¿Qué es?" },
   { href: "/#preguntas", label: "Preguntas" },
 ] as const;
 

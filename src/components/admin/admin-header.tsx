@@ -19,7 +19,7 @@ const navigation = [
 
 export function AdminBrand() {
   return <Link href="/admin" className="flex shrink-0 items-center gap-2.5 rounded-md" aria-label="Vital Bacter, administración">
-    <Image src="/images/logo-vital-bacter.jpg" alt="" width={550} height={460} className="h-10 w-auto" />
+    <Image src="/images/logo-vital-bacter.webp" alt="" width={533} height={445} className="h-10 w-auto" />
     <span className="leading-tight"><span className="block font-heading tracking-tight font-semibold text-lg text-marino">Vital Bacter</span>
       <span className="block text-xs text-muted-foreground">Administración</span></span>
   </Link>;
