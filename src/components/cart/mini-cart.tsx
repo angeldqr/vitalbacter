@@ -60,7 +60,7 @@ export function MiniCart({ products, total }: { products?: CatalogItem[]; total:
         data-blendy-to={ID}
         showCloseButton={false}
         style={{ animation: "none" }}
-        className="top-0 left-0 max-h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 rounded-none rounded-b-3xl bg-blanco p-0 text-base ring-border sm:top-[4.5rem] sm:right-[max(1.25rem,calc((100vw_-_72rem)/2_+_1.25rem))] sm:left-auto sm:w-[24rem] sm:max-w-[24rem] sm:rounded-3xl"
+        className="pointer-events-auto top-0 left-0 max-h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 rounded-none rounded-b-3xl bg-blanco p-0 text-base ring-border sm:top-[4.5rem] sm:right-[max(1.25rem,calc((100vw_-_72rem)/2_+_1.25rem))] sm:left-auto sm:w-[24rem] sm:max-w-[24rem] sm:rounded-3xl"
       >
         <div className="flex max-h-[85dvh] min-w-0 flex-col">
           <div className="flex items-center justify-between gap-4 border-b border-border py-2 pr-2 pl-5">

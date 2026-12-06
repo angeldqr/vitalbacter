@@ -60,7 +60,7 @@ export function ProductCard({ product }: { product: Product }) {
         data-blendy-to={id}
         showCloseButton={false}
         style={{ animation: "none" }}
-        className="max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden rounded-3xl bg-blanco p-0 text-base ring-1 ring-border sm:max-w-3xl"
+        className="pointer-events-auto max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden rounded-3xl bg-blanco p-0 text-base ring-1 ring-border sm:max-w-3xl"
       >
         <div className="grid max-h-[90dvh] min-w-0 overflow-y-auto sm:grid-cols-2">
           <ProductImage imagePath={product.imagePath} name={product.name} sizes="(min-width: 640px) 384px, 95vw" className="sm:aspect-auto sm:h-full" />

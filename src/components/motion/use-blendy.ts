@@ -8,6 +8,7 @@ const menosMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce
 /**
  * Transición de un elemento a otro con Blendy. El origen lleva `data-blendy-from={id}` y el destino
  * `data-blendy-to={id}`, cada uno con un único hijo envoltorio. Con menos movimiento, abre y cierra sin animar.
+ * Blendy borra el pointer-events en línea del destino (el que pone Radix): el destino debe llevar la clase pointer-events-auto.
  */
 export function useBlendy() {
   const blendy = useRef<Blendy | null>(null);
