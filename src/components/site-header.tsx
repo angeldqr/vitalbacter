@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cartCount, useCartLines } from "@/components/cart/cart-store";
 import { NAV_LINKS } from "@/data/site";
 
 /** `stock`: existencias por producto. Con él, el contador ignora productos agotados o que ya no existen. */
 export function SiteHeader({ stock }: { stock?: Record<number, number> }) {
   const [abierto, setAbierto] = useState(false);
+  const botonMenu = useRef<HTMLButtonElement>(null);
   const lines = useCartLines();
   const total = stock
     ? cartCount(lines.map((l) => ({ ...l, quantity: Math.min(l.quantity, stock[l.productId] ?? 0) })))
@@ -16,7 +17,11 @@ export function SiteHeader({ stock }: { stock?: Record<number, number> }) {
 
   useEffect(() => {
     if (!abierto) return;
-    const alTeclear = (e: KeyboardEvent) => e.key === "Escape" && setAbierto(false);
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setAbierto(false);
+      botonMenu.current?.focus(); // el menú se desmonta: el foco vuelve al botón que lo abrió
+    };
     window.addEventListener("keydown", alTeclear);
     return () => window.removeEventListener("keydown", alTeclear);
   }, [abierto]);
@@ -57,6 +62,7 @@ export function SiteHeader({ stock }: { stock?: Record<number, number> }) {
           </Link>
 
           <button
+            ref={botonMenu}
             type="button"
             className="inline-flex min-h-12 items-center gap-2 rounded-md px-3 font-semibold text-tinta hover:bg-bruma lg:hidden"
             aria-expanded={abierto}

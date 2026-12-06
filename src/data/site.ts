@@ -24,7 +24,7 @@ export const NAV_LINKS = [
   { href: "/#que-es", label: "¿Qué es?" },
   { href: "/#modo-de-uso", label: "Modo de uso" },
   { href: "/#productos", label: "Productos" },
-  { href: "/#resenas", label: "Reseñas y envíos" },
+  { href: "/#resenas", label: "Compras y envíos" },
   { href: "/#preguntas", label: "Preguntas" },
 ] as const;
 

@@ -28,7 +28,7 @@ export default function Home() {
 
       <section id="resenas" aria-labelledby="titulo-resenas" className="border-y border-tinta/10 bg-blanco">
         <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-          <h2 id="titulo-resenas" className="titular text-4xl sm:text-5xl">Lo que dicen nuestros clientes</h2>
+          <h2 id="titulo-resenas" className="titular text-4xl sm:text-5xl">Compras y envíos</h2>
           <Suspense fallback={<ResenasCargando />}>
             <Resenas />
           </Suspense>
