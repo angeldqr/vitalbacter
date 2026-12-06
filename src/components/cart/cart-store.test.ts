@@ -30,6 +30,14 @@ describe("carrito", () => {
     expect(reconcile([{ productId: 1, quantity: 500 }], [producto(1, 500)]).rows[0].quantity).toBe(MAX_POR_PRODUCTO);
   });
 
+  it("agrega varias unidades sin pasar de las existencias", async () => {
+    const store = await cargarStore();
+    expect(store.addToCart(1, 5, 3)).toBe(true);
+    expect(store.addToCart(1, 5, 4)).toBe(true); // solo caben 2 más
+    expect(store.addToCart(1, 5, 1)).toBe(false);
+    expect(JSON.parse(localStorage.getItem("vitalbacter:carrito:v1")!)).toEqual([{ productId: 1, quantity: 5 }]);
+  });
+
   it("reconcile informa de productos quitados y cantidades reducidas", () => {
     const r = reconcile(
       [{ productId: 1, quantity: 3 }, { productId: 2, quantity: 1 }, { productId: 9, quantity: 1 }],

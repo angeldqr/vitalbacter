@@ -73,16 +73,20 @@ export function useHydrated(): boolean {
 
 export const cartCount = (l: CartLine[]) => l.reduce((n, x) => n + x.quantity, 0);
 
-/** Suma una unidad sin superar `max` (existencias) ni el máximo por producto. Devuelve false si ya no caben más. */
-export function addToCart(productId: number, stock: number): boolean {
+/**
+ * Suma `quantity` unidades (1 por defecto) sin superar las existencias ni el máximo por producto.
+ * Devuelve false si ya no cabe ninguna.
+ */
+export function addToCart(productId: number, stock: number, quantity = 1): boolean {
   const max = Math.min(stock, MAX_POR_PRODUCTO);
   const actual = getSnapshot();
   const enCarrito = actual.find((l) => l.productId === productId)?.quantity ?? 0;
-  if (enCarrito >= max) return false;
+  const nueva = Math.min(enCarrito + Math.max(1, Math.floor(quantity)), max);
+  if (nueva <= enCarrito) return false;
   guardar(
     enCarrito
-      ? actual.map((l) => (l.productId === productId ? { ...l, quantity: enCarrito + 1 } : l))
-      : [...actual, { productId, quantity: 1 }],
+      ? actual.map((l) => (l.productId === productId ? { ...l, quantity: nueva } : l))
+      : [...actual, { productId, quantity: nueva }],
   );
   return true;
 }

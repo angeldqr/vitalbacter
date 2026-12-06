@@ -1,7 +1,12 @@
 import Link from "next/link";
+import { ExternalLink, MapPin, MessageCircle, Scale, Store, Truck } from "lucide-react";
 import { Suspense } from "react";
+import { Separator } from "@/components/ui/separator";
 import { getContacto } from "@/data/contacto";
 import { FACEBOOK_URL, LEGAL_LINKS } from "@/data/site";
+
+const enlace = "inline-flex items-center gap-2 py-1 text-plata/90 underline-offset-4 hover:text-sol hover:underline";
+const titulo = "flex items-center gap-2 font-heading text-xl text-plata";
 
 async function ContactoFooter() {
   const { whatsapp, contactText } = await getContacto();
@@ -11,8 +16,9 @@ async function ContactoFooter() {
     <>
       {contactText && <p className="mt-4 max-w-[36ch] text-plata/85">{contactText}</p>}
       {wa && (
-        <p className="mt-4">
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4 hover:text-sol">
+        <p className="mt-3">
+          <a href={wa} target="_blank" rel="noopener noreferrer" className={`${enlace} font-semibold`}>
+            <MessageCircle aria-hidden="true" className="size-5" />
             Escríbanos por WhatsApp
             <span className="sr-only"> (se abre en una pestaña nueva)</span>
           </a>
@@ -24,29 +30,37 @@ async function ContactoFooter() {
 
 const TIENDA = [
   { href: "/#productos", label: "Productos" },
+  { href: "/#como-comprar", label: "Cómo comprar" },
   { href: "/carrito", label: "Carrito" },
   { href: "/plata-coloidal", label: "Sobre la plata coloidal y sus fuentes" },
 ];
 
-const enlace = "inline-block py-1 text-plata/90 underline-offset-4 hover:text-sol hover:underline";
-
 export function SiteFooter() {
   return (
-    <footer className="sobre-oscuro mt-24 bg-noche pb-28 pt-14 text-plata">
+    <footer className="mt-24 bg-noche pt-14 pb-28 text-plata [&_:focus-visible]:outline-sol">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
-          <p className="font-display text-3xl text-sol">
+          <p className="font-heading text-3xl text-sol">
             Vital Bacter H<sub className="text-[0.6em]">2</sub>O
           </p>
-          <p className="mt-3 max-w-[36ch] text-plata/85">
-            Agua iónicamente fortalecida con plata coloidal. Hecha en Barranquilla, con envíos a toda Colombia.
-          </p>
+          <p className="mt-3 max-w-[36ch] text-plata/85">Agua iónicamente fortalecida con plata coloidal.</p>
+          <ul className="mt-4 space-y-1 text-plata/85">
+            <li className="flex items-center gap-2">
+              <MapPin aria-hidden="true" className="size-5 shrink-0 text-sol" />
+              Hecha en Barranquilla
+            </li>
+            <li className="flex items-center gap-2">
+              <Truck aria-hidden="true" className="size-5 shrink-0 text-sol" />
+              Envíos a toda Colombia
+            </li>
+          </ul>
           <Suspense fallback={null}>
             <ContactoFooter />
           </Suspense>
           {FACEBOOK_URL && (
-            <p className="mt-4">
-              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4 hover:text-sol">
+            <p>
+              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className={`${enlace} font-semibold`}>
+                <ExternalLink aria-hidden="true" className="size-5" />
                 Síganos en Facebook
                 <span className="sr-only"> (se abre en una pestaña nueva)</span>
               </a>
@@ -54,8 +68,11 @@ export function SiteFooter() {
           )}
         </div>
 
-        <nav aria-label="Información legal y de la empresa">
-          <p className="font-display text-xl text-plata">La empresa</p>
+        <nav aria-labelledby="pie-empresa">
+          <p id="pie-empresa" className={titulo}>
+            <Scale aria-hidden="true" className="size-5 text-sol" />
+            La empresa
+          </p>
           <ul className="mt-3 space-y-1">
             {LEGAL_LINKS.map((l) => (
               <li key={l.href}>
@@ -67,8 +84,11 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <nav aria-label="Tienda">
-          <p className="font-display text-xl text-plata">Tienda</p>
+        <nav aria-labelledby="pie-tienda">
+          <p id="pie-tienda" className={titulo}>
+            <Store aria-hidden="true" className="size-5 text-sol" />
+            Tienda
+          </p>
           <ul className="mt-3 space-y-1">
             {TIENDA.map((l) => (
               <li key={l.href}>
@@ -81,11 +101,12 @@ export function SiteFooter() {
         </nav>
       </div>
 
-      <div className="mx-auto mt-12 max-w-6xl border-t border-plata/20 px-5 pt-6 text-base text-plata/80">
-        <p className="max-w-[70ch]">
+      <div className="mx-auto mt-12 max-w-6xl px-5">
+        <Separator className="bg-plata/20" />
+        <p className="mt-6 max-w-[70ch] text-base text-plata/80">
           Producto de uso externo. No reemplaza la consulta médica. Manténgase fuera del alcance de los niños.
         </p>
-        <p className="mt-2">Vital Bacter · Barranquilla, Colombia</p>
+        <p className="mt-2 text-base text-plata/80">Vital Bacter, Barranquilla, Colombia</p>
       </div>
     </footer>
   );

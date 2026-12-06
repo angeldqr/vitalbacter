@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+import { prosa, titulo } from "@/components/styles";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { FUENTES } from "@/data/contenido";
 
 export const metadata: Metadata = {
@@ -12,12 +16,14 @@ export const metadata: Metadata = {
 export default function PlataColoidal() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-12 md:py-16">
-      <h1 className="titular text-4xl sm:text-5xl">Plata coloidal: qué es y qué dicen las fuentes</h1>
-      <p className="mt-5 max-w-[62ch] text-xl text-tinta/90">
+      <h1 className={titulo}>Plata coloidal: qué es y qué dicen las fuentes</h1>
+      <p className="mt-5 max-w-[56ch] font-heading text-2xl leading-snug text-tinta">
         Esta página reúne lo que se sabe de la plata coloidal, con sus fuentes, para que usted decida con información.
       </p>
 
-      <div className="legal mt-4">
+      <Separator className="mt-10" />
+
+      <div className={`${prosa} mt-2`}>
         <h2>Qué es</h2>
         <p>
           La plata coloidal es agua que contiene partículas microscópicas de plata en suspensión. Muchos productos del
@@ -68,18 +74,31 @@ export default function PlataColoidal() {
           Vea el <Link href="/#modo-de-uso">modo de uso según el fabricante y las precauciones</Link>.
         </p>
 
-        <h2>Fuentes</h2>
-        <ul>
+      </div>
+
+      <Separator className="mt-12" />
+
+      <section aria-labelledby="titulo-fuentes" className="mt-10">
+        <h2 id="titulo-fuentes" className="font-heading text-[1.65rem] leading-tight text-ambar">
+          Fuentes
+        </h2>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {FUENTES.map((f) => (
             <li key={f.url}>
-              <a href={f.url} target="_blank" rel="noopener noreferrer">
-                {f.titulo}
-                <span className="sr-only"> (se abre en una pestaña nueva)</span>
-              </a>
+              <Card className="h-full rounded-lg bg-blanco py-5 text-base ring-border">
+                <CardContent className="flex h-full flex-col gap-3 px-5">
+                  <p className="font-semibold text-tinta">{f.titulo}</p>
+                  <a href={f.url} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex items-center gap-2 font-semibold text-agua-profundo underline underline-offset-[0.2em] hover:decoration-2">
+                    Abrir la fuente
+                    <ExternalLink aria-hidden="true" className="size-4" />
+                    <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                  </a>
+                </CardContent>
+              </Card>
             </li>
           ))}
         </ul>
-      </div>
+      </section>
     </article>
   );
 }

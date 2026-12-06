@@ -34,6 +34,9 @@ type BlurTextProps = {
   color?: string;
   fromColor?: string;
   focusOnHover?: boolean;
+  as?: 'p' | 'h1';
+  id?: string;
+  renderWord?: (content: string) => ReactNode;
 };
 
 interface EffectConfig {
@@ -233,8 +236,12 @@ const BlurText = ({
   loopDelay = 2,
   color,
   fromColor,
-  focusOnHover = false
+  focusOnHover = false,
+  as = 'p',
+  id,
+  renderWord
 }: BlurTextProps) => {
+  const Tag = as as 'p';
   const ref = useRef<HTMLParagraphElement>(null);
   const [phase, setPhase] = useState<Phase>(() => startPhase(trigger));
   const [firstPhase] = useState(phase);
@@ -397,7 +404,7 @@ const BlurText = ({
         animate={target}
         transition={transition}
       >
-        {piece.content}
+        {renderWord ? renderWord(piece.content) : piece.content}
       </motion.span>
     );
   };
@@ -414,8 +421,9 @@ const BlurText = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <p
+      <Tag
         ref={ref}
+        id={id}
         className={`blur-text flex flex-wrap ${trigger === 'click' ? 'cursor-pointer' : ''} ${className}`}
         style={{ color }}
         onPointerEnter={trigger === 'hover' ? handleEnter : undefined}
@@ -433,7 +441,7 @@ const BlurText = ({
             {indices.map(renderPiece)}
           </span>
         ))}
-      </p>
+      </Tag>
     </MotionConfig>
   );
 };

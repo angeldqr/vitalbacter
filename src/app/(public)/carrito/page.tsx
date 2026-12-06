@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { titulo } from "@/components/styles";
 import { Suspense } from "react";
 import { CartView } from "@/components/cart/cart-view";
 import { connection } from "next/server";
@@ -15,7 +16,7 @@ async function Carrito() {
 export default function CarritoPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 md:py-16">
-      <h1 className="titular text-4xl sm:text-5xl">Su carrito</h1>
+      <h1 className={titulo}>Su carrito</h1>
       <Suspense fallback={<p className="mt-8" role="status">Cargando su carrito…</p>}>
         <Carrito />
       </Suspense>

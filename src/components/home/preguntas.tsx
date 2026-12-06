@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { SectionHeading } from "@/components/section-heading";
+import { enlace } from "@/components/styles";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { getContacto } from "@/data/contacto";
 import { FAQ } from "@/data/contenido";
 
@@ -8,7 +11,7 @@ async function OtraPregunta() {
   return (
     <p className="mt-8">
       ¿Otra pregunta?{" "}
-      <a href={wa} target="_blank" rel="noopener noreferrer" className="enlace font-semibold">
+      <a href={wa} target="_blank" rel="noopener noreferrer" className={enlace}>
         Escríbanos por WhatsApp
         <span className="sr-only"> (se abre en una pestaña nueva)</span>
       </a>
@@ -19,20 +22,19 @@ async function OtraPregunta() {
 export function Preguntas() {
   return (
     <section id="preguntas" aria-labelledby="titulo-preguntas" className="mx-auto max-w-3xl px-5 py-16 md:py-24">
-      <h2 id="titulo-preguntas" className="titular text-4xl sm:text-5xl">Preguntas frecuentes</h2>
-      <div className="mt-8 border-b border-tinta/15">
-        {FAQ.map((f) => (
-          <details key={f.pregunta} className="group border-t border-tinta/15">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-xl leading-snug text-ambar [&::-webkit-details-marker]:hidden">
+      <SectionHeading id="titulo-preguntas">Preguntas frecuentes</SectionHeading>
+      <Accordion type="single" collapsible className="mt-8 border-y border-tinta/15">
+        {FAQ.map((f, i) => (
+          <AccordionItem key={f.pregunta} value={`p${i}`} className="border-tinta/15">
+            <AccordionTrigger className="min-h-14 items-center gap-4 rounded-md py-3 font-heading text-xl leading-snug font-normal text-ambar hover:no-underline **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-ambar">
               {f.pregunta}
-              <svg viewBox="0 0 20 20" className="size-5 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="m4 7 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </summary>
-            <p className="max-w-[62ch] pb-5 pr-9">{f.respuesta}</p>
-          </details>
+            </AccordionTrigger>
+            <AccordionContent className="max-w-[62ch] pr-9 pb-5 text-lg text-tinta">
+              <p>{f.respuesta}</p>
+            </AccordionContent>
+          </AccordionItem>
         ))}
-      </div>
+      </Accordion>
       <Suspense fallback={null}>
         <OtraPregunta />
       </Suspense>

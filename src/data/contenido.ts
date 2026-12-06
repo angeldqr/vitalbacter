@@ -2,17 +2,21 @@
 
 export const USOS = [
   {
+    clave: "garganta",
+    pestana: "Garganta",
     titulo: "Gárgaras y buches",
     texto:
       "Dos aplicaciones del spray en la garganta, o 5 ml diluidos en 20 ml de agua para hacer gárgaras, hasta 3 veces al día. Escupa después; no la trague.",
   },
-  { titulo: "Piel (uso externo)", texto: "Rociar 2 o 3 veces al día sobre la zona, o aplicar con una gasa humedecida." },
-  { titulo: "Cabello", texto: "Añadir de 5 a 10 ml al shampoo en cada lavado." },
+  { clave: "piel", pestana: "Piel", titulo: "Piel (uso externo)", texto: "Rociar 2 o 3 veces al día sobre la zona, o aplicar con una gasa humedecida." },
+  { clave: "cabello", pestana: "Cabello", titulo: "Cabello", texto: "Añadir de 5 a 10 ml al shampoo en cada lavado." },
   {
+    clave: "unas",
+    pestana: "Uñas",
     titulo: "Uñas",
     texto: "Tras lavar y secar bien la uña, aplicar con gotero o atomizador y dejar secar, a diario.",
   },
-  { titulo: "Frutas y verduras", texto: "5 ml por litro de agua; dejar en remojo 2 minutos." },
+  { clave: "frutas", pestana: "Frutas y verduras", titulo: "Frutas y verduras", texto: "5 ml por litro de agua; dejar en remojo 2 minutos." },
 ] as const;
 
 export const PRECAUCIONES = [

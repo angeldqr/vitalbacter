@@ -2,98 +2,73 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
+import { reconcile, type CatalogItem } from "@/components/cart/cart-rows";
 import { cartCount, useCartLines } from "@/components/cart/cart-store";
+import { MiniCart } from "@/components/cart/mini-cart";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { NAV_LINKS } from "@/data/site";
 
-/** `stock`: existencias por producto. Con él, el contador ignora productos agotados o que ya no existen. */
-export function SiteHeader({ stock }: { stock?: Record<number, number> }) {
-  const [abierto, setAbierto] = useState(false);
-  const botonMenu = useRef<HTMLButtonElement>(null);
+/** `products`: catálogo actual. Con él, el contador ignora productos agotados o que ya no existen y se puede abrir el mini-carrito. */
+export function SiteHeader({ products }: { products?: CatalogItem[] }) {
+  const [menu, setMenu] = useState(false);
   const lines = useCartLines();
-  const total = stock
-    ? cartCount(lines.map((l) => ({ ...l, quantity: Math.min(l.quantity, stock[l.productId] ?? 0) })))
-    : cartCount(lines);
-
-  useEffect(() => {
-    if (!abierto) return;
-    const alTeclear = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setAbierto(false);
-      botonMenu.current?.focus(); // el menú se desmonta: el foco vuelve al botón que lo abrió
-    };
-    window.addEventListener("keydown", alTeclear);
-    return () => window.removeEventListener("keydown", alTeclear);
-  }, [abierto]);
+  const total = products ? reconcile(lines, products).rows.reduce((n, r) => n + r.quantity, 0) : cartCount(lines);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-tinta/15 bg-blanco">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-2">
-        <Link href="/" className="shrink-0" aria-label="Vital Bacter H2O, ir al inicio">
+    <header className="sticky top-0 z-40 border-b border-border bg-blanco/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-5 py-2">
+        <Link href="/" className="shrink-0 rounded-md" aria-label="Vital Bacter H2O, ir al inicio">
           <Image src="/images/logo-vital-bacter.jpg" alt="" width={550} height={460} priority className="h-12 w-auto" />
         </Link>
 
-        <nav aria-label="Principal" className="ml-auto hidden items-center gap-1 lg:flex">
+        <nav aria-label="Principal" className="ml-auto hidden items-center lg:flex">
           {NAV_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded px-3 py-2 font-semibold text-tinta hover:bg-bruma">
-              {l.label}
-            </Link>
+            <Button key={l.href} asChild variant="ghost" size="xl" className="px-3">
+              <Link href={l.href}>{l.label}</Link>
+            </Button>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-2">
-          <Link
-            href="/carrito"
-            className="relative inline-flex min-h-12 min-w-12 items-center justify-center rounded-md px-3 text-tinta hover:bg-bruma"
-            aria-label={`Carrito: ${total} ${total === 1 ? "producto" : "productos"}`}
-          >
-            <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" strokeLinejoin="round" />
-              <path d="M9 10V7a3 3 0 0 1 6 0v3" strokeLinecap="round" />
-            </svg>
-            {total > 0 && (
-              <span
-                aria-hidden="true"
-                className="absolute right-0.5 top-0.5 grid min-w-6 place-items-center rounded-full bg-sol px-1.5 text-sm font-bold leading-6 text-tinta"
-              >
-                {total}
-              </span>
-            )}
-          </Link>
+        <div className="ml-auto flex items-center gap-1 lg:ml-2">
+          <MiniCart products={products} total={total} />
 
-          <button
-            ref={botonMenu}
-            type="button"
-            className="inline-flex min-h-12 items-center gap-2 rounded-md px-3 font-semibold text-tinta hover:bg-bruma lg:hidden"
-            aria-expanded={abierto}
-            aria-controls="menu-movil"
-            onClick={() => setAbierto((v) => !v)}
-          >
-            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              {abierto ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-            </svg>
-            Menú
-          </button>
+          <Sheet open={menu} onOpenChange={setMenu}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="xl" className="px-3 lg:hidden">
+                <Menu aria-hidden="true" />
+                Menú
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" showCloseButton={false} className="w-[min(20rem,85vw)] gap-0 bg-blanco">
+              <SheetHeader className="flex-row items-center justify-between border-b border-border py-2 pr-2 pl-5">
+                <SheetTitle className="font-heading text-2xl text-ambar">Menú</SheetTitle>
+                <SheetClose asChild>
+                  <Button variant="ghost" size="icon-xl" aria-label="Cerrar el menú">
+                    <X aria-hidden="true" />
+                  </Button>
+                </SheetClose>
+              </SheetHeader>
+              <SheetDescription className="sr-only">Secciones del sitio</SheetDescription>
+              <nav aria-label="Principal">
+                <ul className="p-3">
+                  {NAV_LINKS.map((l) => (
+                    <li key={l.href}>
+                      <SheetClose asChild>
+                        <Link href={l.href} className="block rounded-md px-3 py-3 text-lg font-semibold text-tinta hover:bg-bruma">
+                          {l.label}
+                        </Link>
+                      </SheetClose>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-
-      {abierto && (
-        <nav id="menu-movil" aria-label="Principal" className="border-t border-tinta/15 bg-blanco lg:hidden">
-          <ul className="mx-auto max-w-6xl px-3 py-2">
-            {NAV_LINKS.map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  onClick={() => setAbierto(false)}
-                  className="block rounded px-2 py-3 text-lg font-semibold text-tinta hover:bg-bruma"
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
     </header>
   );
 }

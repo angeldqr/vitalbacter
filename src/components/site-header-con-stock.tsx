@@ -2,9 +2,9 @@ import { connection } from "next/server";
 import { SiteHeader } from "@/components/site-header";
 import { getActiveProducts } from "@/lib/data/catalog";
 
-/** Header con existencias del catálogo para que el contador del carrito no cuente productos no disponibles. */
+/** Header con el catálogo: el contador no cuenta productos no disponibles y el mini-carrito muestra precios actuales. */
 export async function SiteHeaderConStock() {
   await connection();
   const products = await getActiveProducts();
-  return <SiteHeader stock={Object.fromEntries(products.map((p) => [p.id, p.stock]))} />;
+  return <SiteHeader products={products.map(({ id, slug, name, priceCop, stock, imagePath }) => ({ id, slug, name, priceCop, stock, imagePath }))} />;
 }
