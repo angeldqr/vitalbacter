@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Young_Serif } from "next/font/google";
 import { SITE_URL } from "@/data/site";
 import "./globals.css";
+import { cn } from "@/lib/utils";
+import { Providers } from "@/components/providers";
+
 
 const youngSerif = Young_Serif({
   variable: "--font-young-serif",
@@ -43,8 +46,10 @@ export const viewport: Viewport = { themeColor: "#eef2f3" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CO" className={`${youngSerif.variable} ${atkinson.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="es-CO" className={cn("h-full antialiased font-sans", youngSerif.variable, atkinson.variable)}>
+      <body className="min-h-full flex flex-col">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
