@@ -15,7 +15,7 @@ export async function storeImage(file: File): Promise<string> {
   let encoded: Buffer;
   try {
     const bytes = Buffer.from(await file.arrayBuffer());
-    const image = sharp(bytes, { limitInputPixels: 40000000, animated: false, failOn: "warning" });
+    const image = sharp(bytes, { limitInputPixels: 40000000, animated: false, failOn: "error" });
     const metadata = await image.metadata();
     if (metadata.format !== formats[file.type] || (metadata.pages ?? 1) > 1) throw new Error("format");
     encoded = await image.rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })

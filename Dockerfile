@@ -5,11 +5,11 @@ RUN corepack enable
 WORKDIR /app
 
 FROM base AS dependencies
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 FROM base AS production-dependencies
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --prod --frozen-lockfile
 
 FROM base AS build
@@ -48,6 +48,10 @@ COPY --from=build --chown=app:app /app/public ./public
 COPY --from=build --chown=app:app /app/drizzle ./drizzle
 COPY --from=build --chown=app:app /app/scripts ./scripts
 COPY --from=build --chown=app:app /app/src/lib/db/schema.ts /app/src/lib/db/auth-schema.ts ./src/lib/db/
+COPY --from=build --chown=app:app /app/src/lib/domain/environment.ts ./src/lib/domain/
+COPY --from=build --chown=app:app /app/src/lib/domain/backups.ts ./src/lib/domain/
+COPY --from=build --chown=app:app /app/src/lib/db/write-lock.ts ./src/lib/db/
+COPY --from=build --chown=app:app /app/src/lib/db/seed.ts ./src/lib/db/
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/vitalbacter-entrypoint
 RUN sed -i 's/\r$//' /usr/local/bin/vitalbacter-entrypoint
 USER app

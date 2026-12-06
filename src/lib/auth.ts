@@ -2,9 +2,14 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
+import { validateProductionAuth } from "./domain/environment";
+import { withLockedAdapter } from "./db/write-lock";
+
+validateProductionAuth(process.env);
+const adapter = drizzleAdapter(db, { provider: "sqlite" });
 
 export const auth = betterAuth({
-  database: drizzleAdapter(db, { provider: "sqlite" }),
+  database: (options: Parameters<typeof adapter>[0]) => withLockedAdapter(adapter(options)),
   emailAndPassword: { enabled: true, disableSignUp: true },
   rateLimit: {
     enabled: true,

@@ -28,6 +28,15 @@ Configura:
 | `DATABASE_PATH`, `UPLOADS_DIR` | Compose fija `/data/vitalbacter.db` y `/data/uploads`. |
 
 Genera el secreto de sesión con `openssl rand -hex 32`. No reutilices secretos de otros servicios.
+Compose exige `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL`. El contenedor valida antes de las migraciones
+que el secreto tenga al menos 32 caracteres; si falta o es corto, termina sin escuchar conexiones.
+Fuera de Docker, usa la misma validación antes de iniciar Next:
+
+```sh
+NODE_ENV=production node --env-file-if-exists=.env --import ./scripts/validate-env.mts node_modules/next/dist/bin/next start
+```
+
+El módulo de autenticación vuelve a validar el secreto antes de atender sesiones.
 Las llaves pública, privada y secretos de Wompi deben pertenecer al mismo comercio y ambiente.
 La consulta autenticada es necesaria porque la firma habitual del evento no cubre referencia ni moneda.
 No se acepta reasignar un pago firmado usando esos campos sin verificar.
@@ -55,6 +64,18 @@ docker compose logs --tail=100 app
 La imagen usa Node 24, salida standalone y usuario sin privilegios. El arranque aplica las migraciones
 antes de escuchar conexiones. La construcción usa una base vacía temporal, no datos del servidor.
 No se cargan productos de ejemplo en producción. Crea el catálogo desde el panel.
+Ejecuta **una vez en producción** `pnpm db:seed` para cargar las dos reseñas iniciales aprobadas.
+Dentro de la imagen, donde no hace falta instalar pnpm, usa su comando equivalente:
+
+```sh
+docker compose exec -T app node scripts/seed.mts
+```
+
+El contenedor ya tiene `NODE_ENV=production`. Si ejecutas el script desde una copia del repositorio,
+usa `NODE_ENV=production pnpm db:seed` contra la BD correcta. No añade productos de ejemplo en ese ambiente.
+Solo añade las dos capturas de puntualidad y pedido recibido si la tabla de reseñas está completamente vacía.
+Repetir el comando no duplica reseñas ni vuelve a publicar las ocultadas desde el panel.
+Ejecuta esta carga antes de empezar a servir tráfico o reinicia después, para no conservar una lectura vacía en caché.
 
 Las variables `NEXT_PUBLIC_*` se incorporan durante la construcción. Si cambian, reconstruye la imagen.
 Los secretos se pasan solamente al contenedor en ejecución mediante `.env`; nunca como argumentos de construcción.
@@ -96,7 +117,9 @@ Configura también la redirección de HTTP a HTTPS. No caches `/admin`, `/api/au
 con cookies de sesión. Conserva los encabezados de caché y `Vary` de Next; no caches respuestas de acciones.
 Reemplaza los encabezados de IP del visitante; no confíes en valores enviados por el cliente.
 Si hay un CDN delante, configura explícitamente sus rangos de confianza en el proxy.
-El límite de checkout y de acceso es por proceso y se reinicia al reiniciar el contenedor.
+El límite de checkout cuenta pedidos creados, no errores de validación o stock: 15 por IP en 10 minutos.
+Sin IP válida se registra la incidencia y se aplica un límite global ampliado de 150 pedidos en 10 minutos.
+Los límites de checkout y acceso viven en memoria y se reinician al reiniciar el contenedor.
 
 Si el proxy está en otro contenedor, configura `PROXY_NETWORK` con el nombre de su red externa existente:
 
@@ -152,13 +175,29 @@ retorno antes del evento. Revisa inventario y pedido en el panel. Comprueba los 
 No uses transacciones reales para estas pruebas.
 
 El inventario se descuenta solo al confirmar pago, no se reserva al iniciar checkout.
-Dos compradores podrían pagar las últimas unidades. Si no alcanza el stock al confirmar, la transacción local
-se revierte y el evento devuelve `409`; revisa el pago en Wompi, repón existencias para reintentarlo o
-gestiona la devolución. No se registra una entrega ficticia ni inventario negativo.
-Una aprobación tardía de un pedido cancelado tampoco lo reactiva: revisa el pago para devolverlo si corresponde.
-Los estados de pago finales no se reabren automáticamente.
+Dos compradores podrían pagar las últimas unidades. Una aprobación válida siempre queda registrada como pagada,
+incluso después de un rechazo, error, anulación o cancelación. Las transacciones rechazadas no bloquean reintentos.
+Si el pedido estaba cancelado, se marca «Pago recibido después de cancelar el pedido».
+Si falta stock de algún artículo, no se asigna inventario parcial: se conserva el pago y se muestra
+«Stock insuficiente: revisar existencias o devolver el pago». Nunca se produce inventario negativo.
+Resolver esa situación exige comprobar existencias y preparar la asignación manualmente, o devolver el dinero en Wompi.
+Repetir el evento no intenta asignar otra vez ese inventario.
+
+Otra transacción aprobada para un pedido ya pagado, enviado o entregado no vuelve a descontar stock ni sustituye
+el primer pago: genera la alerta «Pago duplicado: revisar devolución en Wompi».
+Una anulación del pago actual antes de enviar cambia el estado a anulado y repone únicamente stock asignado,
+una sola vez. Después del envío conserva el estado y genera una alerta, sin reponer unidades.
+Las anulaciones de otra transacción no modifican el pago vigente.
+La idempotencia conserva también marcas de asignación omitida y reposición; no deben borrarse manualmente.
+
+Todas estas incidencias aparecen destacadas en lista y detalle del panel, y se avisan al dueño por los canales
+configurados, además de la confirmación normal cuando corresponda. «Marcar como revisada» solo limpia la alerta;
+no devuelve dinero, no cambia el estado ni modifica existencias.
 Cancelar un pedido ya pagado exige devolver primero el dinero en Wompi y confirmarlo en el formulario.
-El panel no ejecuta devoluciones bancarias. Al cancelar, repone existencias una sola vez.
+El panel no ejecuta devoluciones bancarias. Al cancelar, repone únicamente las existencias que se asignaron, una sola vez.
+Las escrituras de pedidos, panel y sesiones se serializan dentro del proceso. El cliente SQLite configura
+un timeout de bloqueo de 5 segundos para cada conexión. Mantén una sola instancia de escritura y evita migraciones
+o tareas administrativas externas simultáneas durante operaciones delicadas.
 
 ## Imágenes y privacidad
 
@@ -186,8 +225,10 @@ Ejemplo de cron del host, todos los días a las 03:15, ajustando la ruta del pro
 
 Comprueba el código de salida y supervisa el cron. Copia regularmente `/data/backups` a otro equipo o
 almacenamiento cifrado: un respaldo dentro del mismo volumen no protege frente a pérdida de la VPS.
-Define retención de acuerdo con obligaciones legales y capacidad de disco.
-El script no elimina respaldos automáticamente.
+El script conserva los últimos **7 respaldos completos** y elimina los anteriores después de completar uno nuevo.
+Los directorios parciales llevan un prefijo distinto y no desplazan respaldos completos; revisa fallos para no
+acumular parciales. La rotación solo considera nombres generados por este script y no elimina directorios ajenos.
+La copia externa debe tener su propia retención conforme a las obligaciones legales y capacidad disponible.
 
 Para restaurar:
 

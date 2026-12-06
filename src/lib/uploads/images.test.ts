@@ -38,3 +38,16 @@ it("rechaza archivos falsos, formatos no permitidos y tamaño excesivo", async (
   await expect(storeImage(new File(["<svg/>"], "ejemplo.svg", { type: "image/svg+xml" }))).rejects.toThrow();
   await expect(storeImage(new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], "grande.jpg", { type: "image/jpeg" }))).rejects.toThrow();
 });
+
+it("acepta una foto JPEG válida con orientación de cámara y elimina metadatos", async () => {
+  const temporary = process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, "Temp", "opencode") : tmpdir();
+  directory = await mkdtemp(join(temporary, "vitalbacter-photo-"));
+  vi.stubEnv("UPLOADS_DIR", directory);
+  const jpeg = await sharp({ create: { width: 120, height: 80, channels: 3, background: "#eef2f3" } })
+    .withMetadata({ orientation: 6 }).jpeg().toBuffer();
+  const path = await storeImage(new File([new Uint8Array(jpeg)], "ejemplo.jpg", { type: "image/jpeg" }));
+  const metadata = await sharp((await readImage([path.split("/").at(-1)!]))!).metadata();
+  expect(metadata.width).toBe(80);
+  expect(metadata.height).toBe(120);
+  expect(metadata.exif).toBeUndefined();
+});

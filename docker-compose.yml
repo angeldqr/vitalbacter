@@ -9,6 +9,8 @@ services:
         NEXT_PUBLIC_FACEBOOK_URL: ${NEXT_PUBLIC_FACEBOOK_URL:-}
     env_file: .env
     environment:
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Configura BETTER_AUTH_SECRET de al menos 32 caracteres}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Configura BETTER_AUTH_URL con la URL pública HTTPS}
       DATABASE_PATH: /data/vitalbacter.db
       UPLOADS_DIR: /data/uploads
       HOSTNAME: 0.0.0.0
