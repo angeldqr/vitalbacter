@@ -5,7 +5,7 @@ import { revalidateTag } from "next/cache";
 import { verifyEventChecksum } from "@/lib/domain/wompi";
 import { applyPayment, PaymentConflict } from "@/lib/db/payments";
 import { fetchWompiTransaction, transactionSchema, wompiEnvironment } from "@/lib/wompi/client";
-import { notifyPaidOrder } from "@/lib/notify";
+import { paymentNotifications, runPaymentEffects } from "@/lib/notify/payment-effects";
 import { BodyTooLarge, readLimitedBody } from "@/lib/http/body";
 
 const eventSchema = z.object({
@@ -45,8 +45,9 @@ export async function POST(request: Request) {
       throw new PaymentConflict("El pago no coincide con su consulta.");
     }
     const result = await applyPayment(transaction);
-    if (result.changed) revalidateTag("products", { expire: 0 });
-    if (result.paidOrder) after(() => notifyPaidOrder(result.paidOrder!));
+    after(() => runPaymentEffects(result, {
+      ...paymentNotifications, revalidate: () => revalidateTag("products", { expire: 0 }),
+    }));
     return Response.json({ ok: true });
   } catch (error) {
     // Solo se registra un identificador opaco; nunca el cuerpo con datos del cliente.

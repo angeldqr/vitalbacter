@@ -8,6 +8,10 @@ import * as authSchema from "./auth-schema";
 import type { db } from "./index";
 import { applyPayment } from "./payments";
 import type { WompiTransaction } from "../wompi/client";
+import { PAYMENT_ALERTS } from "../domain/order-state";
+import { markOrderAlertReviewed } from "./order-alerts";
+import { writeTransaction } from "./transaction";
+import { restoreStock } from "./inventory";
 
 let client: Client;
 let database: typeof db;
@@ -67,16 +71,18 @@ describe("aplicación transaccional del pago", () => {
     expect(state.events).toHaveLength(0);
   });
 
-  it("revierte todo si un artículo no tiene stock y permite reintentar", async () => {
+  it("registra el pago y alerta sin asignar stock parcial cuando falta un artículo", async () => {
     await database.insert(schema.products).values({ id: 2, slug: "otro", name: "Otro producto de ejemplo", priceCop: 100, stock: 0 });
     await database.insert(schema.orderItems).values({ orderId: 1, productId: 2, name: "Otro producto de ejemplo", unitPriceCop: 100, quantity: 1 });
-    await expect(applyPayment(transaction, database)).rejects.toThrow();
+    const result = await applyPayment(transaction, database);
+    expect(result.paidOrder?.status).toBe("paid");
+    expect(result.ownerNotice?.message).toBe(PAYMENT_ALERTS.stock);
     const state = await snapshot();
-    expect(state.order.status).toBe("pending");
+    expect(state.order.status).toBe("paid");
     expect(state.product.stock).toBe(5);
-    expect(state.events).toHaveLength(0);
-    await database.update(schema.products).set({ stock: 1 }).where(eq(schema.products.id, 2));
-    expect((await applyPayment(transaction, database)).paidOrder?.status).toBe("paid");
+    expect(state.order.alert).toBe(PAYMENT_ALERTS.stock);
+    expect(state.events.some((event) => event.id === "wompi:pago-ejemplo:APPROVED")).toBe(true);
+    expect((await applyPayment(transaction, database)).ownerNotice).toBeNull();
   });
 
   it("no retrocede un pago aprobado ante un evento atrasado", async () => {
@@ -88,20 +94,119 @@ describe("aplicación transaccional del pago", () => {
   });
 
   it("mantiene la idempotencia si llegan dos confirmaciones simultáneas", async () => {
-    await Promise.allSettled([applyPayment(transaction, database), applyPayment(transaction, database)]);
-    // Un bloqueo temporal puede exigir reintento, pero nunca duplica el descuento.
-    await applyPayment(transaction, database);
+    const results = await Promise.all(Array.from({ length: 20 }, () => applyPayment(transaction, database)));
+    expect(results.filter((result) => result.paidOrder)).toHaveLength(1);
     const state = await snapshot();
     expect(state.order.status).toBe("paid");
     expect(state.product.stock).toBe(3);
     expect(state.events).toHaveLength(1);
   });
 
-  it("no reactiva un pedido cancelado ni acepta otra transacción", async () => {
-    await database.update(schema.orders).set({ status: "cancelled" }).where(eq(schema.orders.id, 1));
-    expect((await applyPayment(transaction, database)).paidOrder).toBeNull();
+  it.each(["pending", "declined", "error", "voided", "cancelled"] as const)("registra una aprobación desde %s", async (status) => {
+    await database.update(schema.orders).set({ status, wompiTransactionId: "rechazo-anterior" }).where(eq(schema.orders.id, 1));
+    const result = await applyPayment(transaction, database);
+    expect(result.paidOrder?.status).toBe("paid");
+    const state = await snapshot();
+    expect(state.order.wompiTransactionId).toBe(transaction.id);
+    expect(state.product.stock).toBe(3);
+    expect(state.order.alert).toBe(status === "cancelled" ? PAYMENT_ALERTS.cancelled : null);
+    expect(Boolean(result.ownerNotice)).toBe(status === "cancelled");
+  });
+
+  it("un rechazo no asocia su transacción ni bloquea otra aprobación", async () => {
+    await applyPayment({ ...transaction, id: "pago-rechazado", status: "DECLINED" }, database);
+    expect((await snapshot()).order.wompiTransactionId).toBeNull();
+    expect((await applyPayment(transaction, database)).paidOrder?.wompiTransactionId).toBe(transaction.id);
+  });
+
+  it.each(["paid", "shipped", "delivered"] as const)("advierte otra aprobación en %s sin cambiar pago, estado ni stock", async (status) => {
+    await applyPayment(transaction, database);
+    await database.update(schema.orders).set({ status }).where(eq(schema.orders.id, 1));
+    const result = await applyPayment({ ...transaction, id: "pago-duplicado" }, database);
+    expect(result.paidOrder).toBeNull();
+    expect(result.ownerNotice?.transactionId).toBe("pago-duplicado");
+    const state = await snapshot();
+    expect(state.order.status).toBe(status);
+    expect(state.order.wompiTransactionId).toBe(transaction.id);
+    expect(state.order.alert).toBe(PAYMENT_ALERTS.duplicate);
+    expect(state.product.stock).toBe(3);
+    expect((await applyPayment({ ...transaction, id: "pago-duplicado" }, database)).ownerNotice).toBeNull();
+  });
+
+  it("anula un pago no enviado y repone stock una sola vez", async () => {
+    await applyPayment(transaction, database);
+    const result = await applyPayment({ ...transaction, status: "VOIDED" }, database);
+    expect(result.ownerNotice?.message).toBe(PAYMENT_ALERTS.voided);
+    expect((await snapshot()).order.status).toBe("voided");
     expect((await snapshot()).product.stock).toBe(5);
-    await database.update(schema.orders).set({ status: "pending", wompiTransactionId: "otro-pago" }).where(eq(schema.orders.id, 1));
-    await expect(applyPayment(transaction, database)).rejects.toThrow();
+    expect((await applyPayment({ ...transaction, status: "VOIDED" }, database)).changed).toBe(false);
+    expect((await snapshot()).product.stock).toBe(5);
+    expect((await applyPayment(transaction, database)).changed).toBe(false);
+    expect((await applyPayment({ ...transaction, id: "nuevo-pago" }, database)).paidOrder?.status).toBe("paid");
+    expect((await snapshot()).product.stock).toBe(3);
+  });
+
+  it.each(["shipped", "delivered"] as const)("avisa de anulación en %s sin reponer ni cambiar el estado", async (status) => {
+    await applyPayment(transaction, database);
+    await database.update(schema.orders).set({ status }).where(eq(schema.orders.id, 1));
+    const result = await applyPayment({ ...transaction, status: "VOIDED" }, database);
+    expect(result.ownerNotice?.message).toBe(PAYMENT_ALERTS.shippedVoid);
+    expect((await snapshot()).order.status).toBe(status);
+    expect((await snapshot()).product.stock).toBe(3);
+  });
+
+  it("una anulación de otra transacción no anula el pago actual", async () => {
+    await applyPayment(transaction, database);
+    await applyPayment({ ...transaction, id: "otro-pago", status: "VOIDED" }, database);
+    expect((await snapshot()).order.status).toBe("paid");
+    expect((await snapshot()).product.stock).toBe(3);
+  });
+
+  it("no inventa stock al anular o cancelar un pago que no tuvo asignación", async () => {
+    await database.update(schema.products).set({ stock: 1 });
+    await applyPayment(transaction, database);
+    expect((await snapshot()).order.alert).toBe(PAYMENT_ALERTS.stock);
+    expect(await markOrderAlertReviewed(1, PAYMENT_ALERTS.stock, database)).toBe(true);
+    await writeTransaction((tx) => restoreStock(tx, 1, transaction.id), database);
+    await applyPayment({ ...transaction, status: "VOIDED" }, database);
+    expect((await snapshot()).product.stock).toBe(1);
+  });
+
+  it("la reposición manual es idempotente", async () => {
+    await applyPayment(transaction, database);
+    await writeTransaction((tx) => restoreStock(tx, 1, transaction.id), database);
+    await writeTransaction((tx) => restoreStock(tx, 1, transaction.id), database);
+    expect((await snapshot()).product.stock).toBe(5);
+  });
+
+  it("conserva ambas causas si hay pago tardío y stock insuficiente", async () => {
+    await database.update(schema.orders).set({ status: "cancelled" });
+    await database.update(schema.products).set({ stock: 0 });
+    const result = await applyPayment(transaction, database);
+    expect(result.paidOrder?.alert).toContain(PAYMENT_ALERTS.cancelled);
+    expect(result.paidOrder?.alert).toContain(PAYMENT_ALERTS.stock);
+    expect((await snapshot()).product.stock).toBe(0);
+  });
+
+  it("un producto eliminado no oculta el pago", async () => {
+    await database.update(schema.orderItems).set({ productId: null });
+    expect((await applyPayment(transaction, database)).paidOrder?.alert).toBe(PAYMENT_ALERTS.stock);
+  });
+
+  it("recupera un evento antiguo registrado pero no aplicado", async () => {
+    await database.update(schema.orders).set({ status: "cancelled" });
+    await database.insert(schema.processedEvents).values({ id: "wompi:pago-ejemplo:APPROVED" });
+    expect((await applyPayment(transaction, database)).paidOrder?.status).toBe("paid");
+    expect((await snapshot()).product.stock).toBe(3);
+  });
+
+  it("revisar una alerta solo borra la versión vista y no toca estado ni stock", async () => {
+    await database.update(schema.orders).set({ alert: PAYMENT_ALERTS.cancelled });
+    expect(await markOrderAlertReviewed(1, PAYMENT_ALERTS.duplicate, database)).toBe(false);
+    expect(await markOrderAlertReviewed(1, PAYMENT_ALERTS.cancelled, database)).toBe(true);
+    const state = await snapshot();
+    expect(state.order.alert).toBeNull();
+    expect(state.order.status).toBe("pending");
+    expect(state.product.stock).toBe(5);
   });
 });

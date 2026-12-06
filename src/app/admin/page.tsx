@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { orders, ORDER_STATUSES } from "@/lib/db/schema";
 import type { OrderStatus } from "@/lib/contracts";
 import { LogoutButton } from "@/components/admin/logout-button";
+import { OrderAlert } from "@/components/admin/order-alert";
 
 export default async function OrdersPage({ searchParams }: {
   searchParams: Promise<{ status?: string; page?: string }>;
@@ -31,7 +32,7 @@ export default async function OrdersPage({ searchParams }: {
         <div><h2><Link href={`/admin/pedidos/${order.id}`}>{order.reference}</Link></h2>
           <p>{order.firstName} {order.lastName} · {order.city}</p><p className="admin-muted">{formatDate(order.createdAt)}</p></div>
         <div><p><strong>{formatMoney(order.totalCop)}</strong></p><span className="admin-status">{statusLabels[order.status]}</span></div>
-      </div></li>)}
+      </div><OrderAlert id={order.id} alert={order.alert} /></li>)}
     </ul>}
     <nav className="admin-toolbar" aria-label="Páginas de pedidos">
       {page > 1 && <Link href={pageLink(page - 1)}>Página anterior</Link>}

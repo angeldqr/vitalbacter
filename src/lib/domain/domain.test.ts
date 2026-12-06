@@ -69,7 +69,7 @@ describe("estados", () => {
     expect(paymentTransition("pending", "APPROVED")).toBe("paid");
     expect(paymentTransition("paid", "DECLINED")).toBe("paid");
     expect(paymentTransition("shipped", "APPROVED")).toBe("shipped");
-    expect(paymentTransition("cancelled", "APPROVED")).toBe("cancelled");
+    expect(paymentTransition("cancelled", "APPROVED")).toBe("paid");
     expect(canTransition("delivered", "cancelled")).toBe(false);
   });
   it("exige guía y limita los cambios manuales", () => {

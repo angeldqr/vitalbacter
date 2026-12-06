@@ -1,43 +1,49 @@
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "./index";
-import { orderItems, orders, processedEvents, products } from "./schema";
+import { orders, processedEvents } from "./schema";
 import { toCents } from "../domain/cart";
 import { DomainError } from "../domain/errors";
-import { paymentTransition } from "../domain/order-state";
+import { mergeAlerts, paymentDecision, PAYMENT_ALERTS } from "../domain/order-state";
 import type { WompiTransaction } from "../wompi/client";
+import { writeTransaction } from "./transaction";
+import { allocateStock, restoreStock } from "./inventory";
+import type { Order } from "../contracts";
+
+export type PaymentResult = {
+  changed: boolean;
+  paidOrder: Order | null;
+  ownerNotice: { order: Order; transactionId: string; message: string } | null;
+};
 
 export class PaymentConflict extends DomainError {}
 
-export async function applyPayment(transaction: WompiTransaction, database: typeof db = db) {
+export async function applyPayment(transaction: WompiTransaction, database: typeof db = db): Promise<PaymentResult> {
   const eventId = `wompi:${transaction.id}:${transaction.status}`;
-  return database.transaction(async (tx) => {
+  return writeTransaction(async (tx) => {
+    const unchanged: PaymentResult = { changed: false, paidOrder: null, ownerNotice: null };
     const [order] = await tx.select().from(orders).where(eq(orders.reference, transaction.reference)).limit(1);
     if (!order) throw new PaymentConflict("Pedido no encontrado.");
     if (transaction.currency !== "COP" || toCents(order.totalCop) !== transaction.amount_in_cents) {
       throw new PaymentConflict("El importe del pago no coincide.");
     }
-    if (order.wompiTransactionId && order.wompiTransactionId !== transaction.id) {
-      throw new PaymentConflict("El pedido tiene otro pago asociado.");
-    }
     const inserted = await tx.insert(processedEvents).values({ id: eventId }).onConflictDoNothing().returning();
-    if (!inserted.length) return { changed: false, paidOrder: null };
-    const next = paymentTransition(order.status, transaction.status);
-    if (next === order.status) return { changed: false, paidOrder: null };
-    if (next === "paid") {
-      const items = await tx.select().from(orderItems).where(eq(orderItems.orderId, order.id));
-      if (!items.length) throw new PaymentConflict("El pedido no contiene artículos.");
-      for (const item of items) {
-        if (!item.productId) throw new PaymentConflict("Producto eliminado; revisa el pago.");
-        const updated = await tx.update(products).set({ stock: sql`${products.stock} - ${item.quantity}` })
-          .where(and(eq(products.id, item.productId), gte(products.stock, item.quantity))).returning({ id: products.id });
-        if (!updated.length) throw new PaymentConflict("Stock insuficiente; revisa el pago.");
-      }
-    }
+    // Recupera aprobaciones antiguas que quedaron registradas pero nunca aplicadas.
+    const unappliedApproval = transaction.status === "APPROVED" && !order.paidAt
+      && !["paid", "shipped", "delivered"].includes(order.status);
+    if (!inserted.length && !unappliedApproval) return unchanged;
+    const decision = paymentDecision(order, transaction);
+    let alert = mergeAlerts(order.alert, decision.alert);
+    if (decision.approve && !await allocateStock(tx, order.id, transaction.id)) alert = mergeAlerts(alert, PAYMENT_ALERTS.stock);
+    if (decision.restore) await restoreStock(tx, order.id, transaction.id);
+    if (decision.status === order.status && !decision.alert && !decision.approve) return unchanged;
     const [updatedOrder] = await tx.update(orders).set({
-      status: next, wompiTransactionId: transaction.id, paymentMethod: transaction.payment_method_type ?? null,
-      ...(next === "paid" ? { paidAt: new Date() } : {}),
+      status: decision.status, alert,
+      ...(decision.approve ? {
+        wompiTransactionId: transaction.id, paymentMethod: transaction.payment_method_type ?? null, paidAt: new Date(),
+      } : {}),
     }).where(and(eq(orders.id, order.id), eq(orders.status, order.status))).returning();
     if (!updatedOrder) throw new PaymentConflict("El pedido cambió durante el pago.");
-    return { changed: true, paidOrder: next === "paid" ? updatedOrder : null };
-  });
+    return { changed: true, paidOrder: decision.approve ? updatedOrder : null,
+      ownerNotice: alert ? { order: updatedOrder, transactionId: transaction.id, message: alert } : null };
+  }, database);
 }

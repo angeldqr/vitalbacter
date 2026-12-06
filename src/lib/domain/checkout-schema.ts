@@ -1,4 +1,5 @@
 import { z } from "zod";
+import divipola from "../../data/divipola.json" with { type: "json" };
 
 const requiredText = (max: number) => z.string().trim().min(1, "Completa este campo.").max(max);
 
@@ -18,4 +19,11 @@ export const checkoutSchema = z.object({
   notes: z.string().trim().max(1000).optional(),
   dataConsent: z.literal(true, { error: "Debes autorizar el tratamiento de datos." }),
   website: z.literal("").optional(),
+}).superRefine((input, context) => {
+  const department = divipola.find((entry) => entry.departamento === input.department);
+  if (!department) {
+    context.addIssue({ code: "custom", path: ["department"], message: "Selecciona un departamento válido." });
+  } else if (!department.municipios.includes(input.city)) {
+    context.addIssue({ code: "custom", path: ["city"], message: "Selecciona un municipio del departamento elegido." });
+  }
 });

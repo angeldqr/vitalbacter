@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { notifyPaidOrder } from "./index";
+import { notifyOrderAlert, notifyPaidOrder } from "./index";
 import type { Order } from "../contracts";
 
 const { send } = vi.hoisted(() => ({ send: vi.fn(async () => ({ error: null })) }));
@@ -15,6 +15,21 @@ it("no hace llamadas sin credenciales", async () => {
   await notifyPaidOrder(order);
   expect(send).not.toHaveBeenCalled();
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+it("envía alertas solo al dueño por los tres canales, nunca al comprador", async () => {
+  vi.stubEnv("RESEND_API_KEY", "credencial-de-prueba");
+  vi.stubEnv("EMAIL_FROM", "ejemplo@correo.com");
+  vi.stubEnv("OWNER_EMAIL", "ejemplo+dueno@correo.com");
+  vi.stubEnv("TELEGRAM_BOT_TOKEN", "token-de-prueba");
+  vi.stubEnv("TELEGRAM_CHAT_ID", "chat-de-prueba");
+  vi.stubEnv("CALLMEBOT_PHONE", "3000000000");
+  vi.stubEnv("CALLMEBOT_APIKEY", "clave-de-prueba");
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ok: true })));
+  await notifyOrderAlert(order, "Pago duplicado: revisar devolución en Wompi", "segundo-pago");
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: "ejemplo+dueno@correo.com", text: expect.stringContaining("segundo-pago") }), expect.anything());
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it("aísla fallos y WhatsApp solo usa el teléfono del dueño", async () => {

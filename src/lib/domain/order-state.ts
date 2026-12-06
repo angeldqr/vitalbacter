@@ -5,13 +5,13 @@ export type PaymentState = "PENDING" | "APPROVED" | "DECLINED" | "ERROR" | "VOID
 
 const transitions: Record<OrderState, readonly OrderState[]> = {
   pending: ["paid", "declined", "error", "voided", "cancelled"],
-  paid: ["shipped", "cancelled"],
+  paid: ["shipped", "cancelled", "voided"],
   shipped: ["delivered"],
   delivered: [],
-  declined: [],
-  error: [],
-  voided: [],
-  cancelled: [],
+  declined: ["paid"],
+  error: ["paid"],
+  voided: ["paid"],
+  cancelled: ["paid"],
 };
 
 export function canTransition(from: OrderState, to: OrderState): boolean {
@@ -31,4 +31,36 @@ export function paymentTransition(from: OrderState, status: PaymentState): Order
   };
   const target = states[status];
   return canTransition(from, target) ? target : from;
+}
+
+export const PAYMENT_ALERTS = {
+  cancelled: "Pago recibido después de cancelar el pedido",
+  stock: "Stock insuficiente: revisar existencias o devolver el pago",
+  duplicate: "Pago duplicado: revisar devolución en Wompi",
+  voided: "Pago anulado: revisar el pedido en Wompi",
+  shippedVoid: "Pago anulado después del envío: revisar el pedido en Wompi",
+} as const;
+
+export function mergeAlerts(...values: (string | null | undefined)[]): string | null {
+  const messages = values.flatMap((value) => value?.split("\n").filter(Boolean) ?? []);
+  return [...new Set(messages)].join("\n") || null;
+}
+
+export function paymentDecision(order: { status: OrderState; wompiTransactionId: string | null }, payment: { id: string; status: PaymentState }) {
+  const alreadyPaid = ["paid", "shipped", "delivered"].includes(order.status);
+  if (payment.status === "APPROVED" && alreadyPaid) {
+    return { status: order.status, approve: false, restore: false,
+      alert: order.wompiTransactionId === payment.id ? null : PAYMENT_ALERTS.duplicate };
+  }
+  if (payment.status === "VOIDED" && alreadyPaid) {
+    if (order.wompiTransactionId !== payment.id) {
+      return { status: order.status, approve: false, restore: false, alert: null };
+    }
+    return { status: order.status === "paid" ? "voided" as const : order.status,
+      approve: false, restore: order.status === "paid",
+      alert: order.status === "paid" ? PAYMENT_ALERTS.voided : PAYMENT_ALERTS.shippedVoid };
+  }
+  const status = paymentTransition(order.status, payment.status);
+  return { status, approve: status === "paid" && order.status !== "paid", restore: false,
+    alert: payment.status === "APPROVED" && order.status === "cancelled" ? PAYMENT_ALERTS.cancelled : null };
 }

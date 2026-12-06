@@ -8,6 +8,7 @@ import { orderItems, orders } from "@/lib/db/schema";
 import { changeOrderStatus } from "@/lib/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
 import { entityIdSchema } from "@/lib/admin/schemas";
+import { OrderAlert } from "@/components/admin/order-alert";
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -20,6 +21,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     <Link href="/admin">Volver a pedidos</Link><h1>Detalle del pedido</h1>
     <p style={{ overflowWrap: "anywhere" }}>{order.reference}</p>
     <p><span className="admin-status">{statusLabels[order.status]}</span> · {formatDate(order.createdAt)}</p>
+    <OrderAlert id={order.id} alert={order.alert} />
     <section className="admin-panel"><h2>Cliente y entrega</h2><dl className="admin-dl">
       <dt>Nombre</dt><dd>{order.firstName} {order.lastName}</dd>
       <dt>Documento</dt><dd>{order.idNumber}</dd>

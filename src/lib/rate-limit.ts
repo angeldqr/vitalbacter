@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { withWriteLock } from "./db/write-lock";
 
 export function createRateLimiter(max: number, windowMs: number, capacity = 10000) {
   const entries = new Map<string, { count: number; reset: number }>();
@@ -24,5 +25,26 @@ export function requestIp(headers: Pick<Headers, "get">): string {
   return ip && isIP(ip) ? ip : "unknown";
 }
 
-export const allowCheckout = createRateLimiter(5, 10 * 60 * 1000);
+export class CheckoutRateLimitError extends Error {
+  constructor() { super("Demasiados pedidos. Espera unos minutos antes de volver a intentar."); }
+}
+
+export function createCheckoutLimiter({ max = 15, unknownMax = 150, windowMs = 10 * 60 * 1000, capacity = 10000 } = {}) {
+  const entries = new Map<string, { count: number; reset: number }>();
+  return async <T>(ip: string, create: () => Promise<T>, now = Date.now()): Promise<T> => withWriteLock(async () => {
+    for (const [key, value] of entries) if (value.reset <= now) entries.delete(key);
+    const unknown = ip === "unknown";
+    const key = unknown ? "no-ip-global" : ip;
+    const entry = entries.get(key);
+    if ((entry?.count ?? 0) >= (unknown ? unknownMax : max) || (!entry && entries.size >= capacity)) {
+      throw new CheckoutRateLimitError();
+    }
+    if (unknown && !entry) console.warn("checkout: IP no disponible; se aplica un límite global ampliado");
+    const result = await create();
+    entries.set(key, { count: (entry?.count ?? 0) + 1, reset: entry?.reset ?? now + windowMs });
+    return result;
+  });
+}
+
+export const runCheckout = createCheckoutLimiter();
 export const allowReconciliation = createRateLimiter(10, 60 * 1000);

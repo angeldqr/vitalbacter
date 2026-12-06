@@ -3,12 +3,12 @@ import type { CheckoutInput } from "../contracts";
 import { calculateOrder } from "../domain/cart";
 import { createReference } from "../domain/reference";
 import { buildCheckoutUrl, checkoutConfiguration } from "../wompi/client";
-import { db } from "./index";
 import { orderItems, orders, products } from "./schema";
+import { writeTransaction } from "./transaction";
 
 export async function insertPendingOrder(input: CheckoutInput) {
   checkoutConfiguration();
-  return db.transaction(async (tx) => {
+  return writeTransaction(async (tx) => {
     const catalog = await tx.select().from(products).where(inArray(products.id, input.lines.map((line) => line.productId)));
     const { items, totalCop } = calculateOrder(input.lines, catalog);
     const reference = createReference();

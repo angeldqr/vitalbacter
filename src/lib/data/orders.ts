@@ -8,7 +8,7 @@ import { referencePattern } from "@/lib/domain/reference";
 import { allowReconciliation } from "@/lib/rate-limit";
 import { fetchWompiTransaction } from "@/lib/wompi/client";
 import { applyPayment } from "@/lib/db/payments";
-import { notifyPaidOrder } from "@/lib/notify";
+import { paymentNotifications, runPaymentEffects } from "@/lib/notify/payment-effects";
 
 /** Estado público de un pedido. Si llega transactionId (retorno de Wompi), concilia contra la API de Wompi. */
 export async function getOrderStatus(reference: string, transactionId?: string): Promise<PublicOrderStatus | null> {
@@ -16,16 +16,15 @@ export async function getOrderStatus(reference: string, transactionId?: string):
   if (!referencePattern.test(reference)) return null;
   let [order] = await db.select().from(orders).where(eq(orders.reference, reference)).limit(1);
   if (!order) return null;
-  if (transactionId && order.status === "pending" && /^[a-zA-Z0-9_-]{1,128}$/.test(transactionId)
+  if (transactionId && !["paid", "shipped", "delivered"].includes(order.status) && /^[a-zA-Z0-9_-]{1,128}$/.test(transactionId)
     && allowReconciliation(reference)) {
     try {
       const transaction = await fetchWompiTransaction(transactionId);
       if (transaction.reference === reference) {
         const result = await applyPayment(transaction);
-        after(async () => {
-          if (result.changed) revalidateTag("products", { expire: 0 });
-          if (result.paidOrder) await notifyPaidOrder(result.paidOrder);
-        });
+        after(() => runPaymentEffects(result, {
+          ...paymentNotifications, revalidate: () => revalidateTag("products", { expire: 0 }),
+        }));
         [order] = await db.select().from(orders).where(eq(orders.reference, reference)).limit(1);
       }
     } catch {
