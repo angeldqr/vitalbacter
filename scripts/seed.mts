@@ -18,7 +18,7 @@ if (existing.length) {
       description: "Producto de ejemplo para desarrollo.",
       priceCop: 35000,
       stock: 20,
-      imagePath: "/images/producto-frascos.jpg",
+      imagePath: "/images/frasco.webp",
       sort: 1,
     },
     {
@@ -28,7 +28,7 @@ if (existing.length) {
       description: "Producto de ejemplo para desarrollo.",
       priceCop: 25000,
       stock: 0,
-      imagePath: "/images/producto-frascos.jpg",
+      imagePath: "/images/frasco.webp",
       sort: 2,
     },
   ]);
