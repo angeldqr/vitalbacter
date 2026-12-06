@@ -17,7 +17,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <Suspense fallback={<div role="status" className="space-y-5"><span className="sr-only">Cargando panel…</span><Skeleton className="h-10 w-48" /><Skeleton className="h-72 w-full" /></div>}>{children}</Suspense>
     </main>
     <footer className="border-t border-border"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-muted-foreground sm:px-8">
-      <p>Vital Bacter · Panel de administración</p><Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-md text-agua-profundo underline-offset-4 hover:underline"><Store className="size-4" aria-hidden="true" />Ver tienda</Link>
+      <p>Vital Bacter · Panel de administración</p><Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-md text-lago underline-offset-4 hover:underline"><Store className="size-4" aria-hidden="true" />Ver tienda</Link>
     </div></footer>
   </div>;
 }

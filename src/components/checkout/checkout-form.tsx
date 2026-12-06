@@ -42,18 +42,18 @@ const INICIAL = {
   dataConsent: false,
 };
 
-const control = "h-12 border-tinta/40 bg-blanco px-3 text-base md:text-base";
-const casilla = "mt-0.5 size-6 rounded-md border-tinta/50 bg-blanco [&_svg]:size-4";
+const control = "h-12 border-marino/40 bg-blanco px-3 text-base md:text-base";
+const casilla = "mt-0.5 size-6 rounded-md border-marino/50 bg-blanco [&_svg]:size-4";
 
 function Campo({ id, label, error, hint, className, children }: { id: string; label: string; error?: string; hint?: string; className?: string; children: React.ReactNode }) {
   return (
     <Field data-invalid={error ? true : undefined} className={className}>
-      <FieldLabel htmlFor={id} className="text-base font-semibold text-tinta">
+      <FieldLabel htmlFor={id} className="text-base font-semibold text-marino">
         {label}
       </FieldLabel>
       {children}
       {hint && !error && (
-        <FieldDescription id={`${id}-ayuda`} className="text-base text-tinta/80">
+        <FieldDescription id={`${id}-ayuda`} className="text-base text-marino/80">
           {hint}
         </FieldDescription>
       )}
@@ -97,7 +97,7 @@ function Municipio({
           role="combobox"
           aria-expanded={abierto}
           disabled={disabled}
-          className={`${control} w-full justify-between font-normal ${value ? "" : "text-tinta/70"}`}
+          className={`${control} w-full justify-between font-normal ${value ? "" : "text-marino/70"}`}
         >
           <span className="truncate">{value || (disabled ? "Primero elija el departamento" : "Busque su municipio")}</span>
           <ChevronsUpDown aria-hidden="true" className="size-5 opacity-60" />
@@ -160,10 +160,10 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
 
   if (rows.length === 0) {
     return (
-      <Card className="mt-8 max-w-xl rounded-lg bg-blanco py-8 text-base ring-border">
+      <Card className="mt-8 max-w-xl rounded-3xl bg-blanco py-8 text-base ring-border">
         <CardContent className="px-6">
-          <ShoppingBag aria-hidden="true" className="size-8 text-agua-profundo" />
-          <p className="mt-3 font-heading text-2xl text-tinta">No hay productos en su pedido</p>
+          <ShoppingBag aria-hidden="true" className="size-8 text-lago" />
+          <p className="mt-3 font-heading tracking-tight font-semibold text-2xl text-marino">No hay productos en su pedido</p>
           <p className="mt-2">Agregue un producto al carrito para poder continuar.</p>
           <Button asChild size="xl" className="mt-5">
             <Link href="/#productos">Ver productos</Link>
@@ -216,18 +216,18 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
   }
 
   const hayErrores = Object.keys(errores).length > 0;
-  const legend = "mb-1 font-heading text-2xl font-normal text-ambar data-[variant=legend]:text-2xl sm:col-span-2";
+  const legend = "mb-1 font-heading text-2xl font-semibold text-marino data-[variant=legend]:text-2xl sm:col-span-2";
 
   return (
     <form onSubmit={enviar} noValidate className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem]">
       <div className="space-y-10">
         {hayCambios && (
-          <Alert className="rounded-lg border-sol bg-sol/10 px-5 py-5 text-base text-tinta *:[svg]:size-6 *:[svg]:text-ambar">
+          <Alert className="rounded-2xl border-lago/25 bg-accent px-5 py-5 text-base text-marino *:[svg]:size-6 *:[svg]:text-marino">
             <TriangleAlert aria-hidden="true" />
-            <AlertTitle id="titulo-cambios" className="font-heading text-2xl font-normal text-tinta">
+            <AlertTitle id="titulo-cambios" className="font-heading tracking-tight text-2xl font-semibold text-marino">
               Cambiamos su pedido según las existencias
             </AlertTitle>
-            <AlertDescription className="text-base text-tinta">
+            <AlertDescription className="text-base text-marino">
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 {unavailable.map((u) => (
                   <li key={u.productId}>{u.name ?? "Un producto"}: ya no está disponible y se quitó del pedido.</li>
@@ -306,7 +306,7 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
             <Input {...aria("address", true)} className={control} value={v.address} onChange={(e) => set("address", e.target.value)} autoComplete="street-address" />
           </Campo>
           <Campo id="campo-notes" label="Notas del pedido (opcional)" error={errores.notes} className="sm:col-span-2">
-            <Textarea {...aria("notes")} className="min-h-24 border-tinta/40 bg-blanco px-3 text-base md:text-base" rows={3} value={v.notes} onChange={(e) => set("notes", e.target.value)} />
+            <Textarea {...aria("notes")} className="min-h-24 border-marino/40 bg-blanco px-3 text-base md:text-base" rows={3} value={v.notes} onChange={(e) => set("notes", e.target.value)} />
           </Campo>
         </FieldSet>
 
@@ -335,9 +335,9 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
         </div>
       </div>
 
-      <Card className="self-start rounded-lg border-2 border-ambar/50 bg-blanco text-base ring-0 lg:sticky lg:top-24">
+      <Card className="self-start rounded-3xl bg-blanco text-base ring-1 ring-border lg:sticky lg:top-24">
         <CardContent className="px-6">
-          <h2 className="font-heading text-2xl text-ambar">Su pedido</h2>
+          <h2 className="font-heading tracking-tight font-semibold text-2xl text-marino">Su pedido</h2>
           <ul className="mt-4 space-y-2">
             {rows.map((r) => (
               <li key={r.product.id} className="flex justify-between gap-3">
@@ -359,13 +359,13 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
           <Separator className="my-4" />
           <p className="flex items-baseline justify-between gap-4 text-xl">
             <span>Total productos</span>
-            <strong className="font-heading text-3xl font-normal text-tinta">{formatCop(total)}</strong>
+            <strong className="font-heading tracking-tight text-3xl font-semibold text-marino">{formatCop(total)}</strong>
           </p>
-          <p className="mt-4 rounded-md bg-bruma p-3 font-semibold">El envío se paga contra entrega a InterRapidísimo.</p>
+          <p className="mt-4 rounded-md bg-escarcha p-3 font-semibold">El envío se paga contra entrega a InterRapidísimo.</p>
           <Button type="submit" size="xl" className="mt-6 w-full" disabled={enviando}>
             {enviando ? "Creando su pedido…" : "Ir a pagar"}
           </Button>
-          <p className="mt-3 text-tinta/80">Pagará en la pasarela segura de Wompi.</p>
+          <p className="mt-3 text-marino/80">Pagará en la pasarela segura de Wompi.</p>
           <Link href="/carrito" className={`${enlace} mt-3 inline-block`}>
             Volver al carrito
           </Link>

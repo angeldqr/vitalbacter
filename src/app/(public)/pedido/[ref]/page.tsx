@@ -35,28 +35,28 @@ const TEXTOS: Record<Resultado, { titulo: string; cuerpo: string; icono: LucideI
     cuerpo:
       "Recibimos su pago. Pronto despacharemos su pedido y le avisaremos por correo con el número de guía de InterRapidísimo. El envío se paga al recibir el paquete.",
     icono: CircleCheck,
-    tono: "border-agua-profundo [&_svg]:text-agua-profundo",
+    tono: "border-lago [&_svg]:text-lago",
   },
   enviado: {
     titulo: "Pedido despachado",
     cuerpo:
       "Su pedido va en camino con InterRapidísimo. Revise su correo: allí le enviamos el número de guía para rastrearlo. El envío se paga al recibir el paquete.",
     icono: Truck,
-    tono: "border-agua-profundo [&_svg]:text-agua-profundo",
+    tono: "border-lago [&_svg]:text-lago",
   },
   entregado: {
     titulo: "Pedido entregado",
     cuerpo:
       "Marcamos su pedido como entregado. Si algo no llegó como esperaba, escríbanos con su número de pedido y lo revisamos.",
     icono: PackageCheck,
-    tono: "border-agua-profundo [&_svg]:text-agua-profundo",
+    tono: "border-lago [&_svg]:text-lago",
   },
   pendiente: {
     titulo: "Estamos esperando la confirmación del pago",
     cuerpo:
       "Si pagó con Nequi, apruebe la notificación en su app. Las confirmaciones pueden tardar unos minutos. Esta página no se actualiza sola: vuelva a abrirla en un momento.",
     icono: Clock,
-    tono: "border-sol [&_svg]:text-ambar",
+    tono: "border-lago [&_svg]:text-lago",
   },
   rechazado: {
     titulo: "El pago no se completó",
@@ -104,10 +104,10 @@ async function Estado({ params, searchParams }: { params: PageProps<"/pedido/[re
 
   if (fallo || !pedido) {
     return (
-      <Card className="mt-8 max-w-2xl rounded-lg border-l-4 border-sol bg-blanco text-base ring-border">
+      <Card className="mt-8 max-w-2xl rounded-3xl border-l-4 border-lago bg-blanco text-base ring-border">
         <CardContent className="px-6">
-        <Clock aria-hidden="true" className="size-8 text-ambar" />
-        <p className="mt-3 font-heading text-2xl text-tinta">No pudimos consultar el estado ahora</p>
+        <Clock aria-hidden="true" className="size-8 text-marino" />
+        <p className="mt-3 font-heading tracking-tight font-semibold text-2xl text-marino">No pudimos consultar el estado ahora</p>
         <p className="mt-2">
           Vuelva a abrir esta página en unos minutos. Si ya pagó, su pedido queda registrado con la referencia{" "}
           <strong className="break-all">{ref}</strong>.
@@ -131,7 +131,7 @@ async function Estado({ params, searchParams }: { params: PageProps<"/pedido/[re
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
             <Icono aria-hidden="true" className="size-9 shrink-0 sm:mt-1" />
             <div className="min-w-0">
-              <p className="font-heading text-3xl leading-tight text-tinta">{t.titulo}</p>
+              <p className="font-heading tracking-tight font-semibold text-3xl leading-tight text-marino">{t.titulo}</p>
               <p className="mt-3 text-lg">{t.cuerpo}</p>
               <p className="mt-4">
                 Referencia del pedido: <strong className="break-all">{pedido.reference}</strong>
@@ -143,7 +143,7 @@ async function Estado({ params, searchParams }: { params: PageProps<"/pedido/[re
         <Separator />
 
         <CardContent className="p-6">
-          <h2 id="titulo-detalle" className="font-heading text-2xl text-ambar">
+          <h2 id="titulo-detalle" className="font-heading tracking-tight font-semibold text-2xl text-marino">
             Detalle
           </h2>
           <ul aria-labelledby="titulo-detalle" className="mt-3">
@@ -169,11 +169,11 @@ async function Estado({ params, searchParams }: { params: PageProps<"/pedido/[re
             <Link href="/carrito">Intentar de nuevo</Link>
           </Button>
         )}
-        <Button asChild size="xl" variant="outline" className="border-tinta/30">
+        <Button asChild size="xl" variant="outline" className="border-marino/30">
           <Link href="/">Volver al inicio</Link>
         </Button>
         {wa && (
-          <Button asChild size="xl" variant="outline" className="border-tinta/30">
+          <Button asChild size="xl" variant="outline" className="border-marino/30">
             <a href={wa} target="_blank" rel="noopener noreferrer">
               Consultar por WhatsApp<span className="sr-only"> (se abre en una pestaña nueva)</span>
             </a>

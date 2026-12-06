@@ -22,10 +22,10 @@ export function CartView({ products }: { products: CatalogItem[] }) {
 
   if (lines.length === 0) {
     return (
-      <Card className="mt-8 max-w-xl rounded-lg bg-blanco py-8 text-base ring-border">
+      <Card className="mt-8 max-w-xl rounded-3xl bg-blanco py-8 text-base ring-border">
         <CardContent className="px-6">
-          <ShoppingBag aria-hidden="true" className="size-8 text-agua-profundo" />
-          <p className="mt-3 font-heading text-2xl text-tinta">Su carrito está vacío</p>
+          <ShoppingBag aria-hidden="true" className="size-8 text-lago" />
+          <p className="mt-3 font-heading tracking-tight font-semibold text-2xl text-marino">Su carrito está vacío</p>
           <p className="mt-2">Elija un producto y agréguelo para continuar con su pedido.</p>
           <Button asChild size="xl" className="mt-5">
             <Link href="/#productos">Ver productos</Link>
@@ -39,12 +39,12 @@ export function CartView({ products }: { products: CatalogItem[] }) {
     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem] lg:gap-10">
       <div className="space-y-6">
         {unavailable.length > 0 && (
-          <Alert className="rounded-lg border-sol bg-sol/10 px-4 py-4 text-base text-tinta *:[svg]:size-5 *:[svg]:text-ambar">
+          <Alert className="rounded-2xl border-lago/25 bg-accent px-4 py-4 text-base text-marino *:[svg]:size-5 *:[svg]:text-marino">
             <TriangleAlert aria-hidden="true" />
             <AlertTitle className="font-semibold">
               {unavailable.length === 1 ? "Un producto ya no está disponible" : "Algunos productos ya no están disponibles"}
             </AlertTitle>
-            <AlertDescription className="text-base text-tinta">
+            <AlertDescription className="text-base text-marino">
               <p>No se incluirán en el pedido.</p>
               <ul className="mt-2 space-y-2">
                 {unavailable.map((u) => (
@@ -61,7 +61,7 @@ export function CartView({ products }: { products: CatalogItem[] }) {
         )}
 
         {rows.length > 0 && (
-          <Card className="gap-0 rounded-lg bg-blanco py-0 text-base ring-border">
+          <Card className="gap-0 rounded-2xl bg-blanco py-0 text-base ring-border">
             <ul>
               {rows.map(({ product, quantity }, i) => (
                 <li key={product.id}>
@@ -69,12 +69,12 @@ export function CartView({ products }: { products: CatalogItem[] }) {
                   <div className="grid grid-cols-[4.5rem_1fr] gap-4 p-4 sm:grid-cols-[5rem_1fr_auto] sm:items-center sm:p-5">
                     <ProductThumb imagePath={product.imagePath} className="size-[4.5rem] sm:size-20" />
                     <div>
-                      <p className="font-heading text-xl leading-tight text-ambar">
+                      <p className="font-heading tracking-tight font-semibold text-xl leading-tight text-marino">
                         <Link href={`/productos/${product.slug}`} className="hover:underline">
                           {product.name}
                         </Link>
                       </p>
-                      <p className="mt-1 text-tinta/80">{formatCop(product.priceCop)} c/u</p>
+                      <p className="mt-1 text-marino/80">{formatCop(product.priceCop)} c/u</p>
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <div className="flex items-center gap-2" role="group" aria-label={`Cantidad de ${product.name}`}>
                           <Button variant="outline" size="icon-xl" onClick={() => setQuantity(product.id, quantity - 1)} aria-label={`Quitar una unidad de ${product.name}`}>
@@ -93,7 +93,7 @@ export function CartView({ products }: { products: CatalogItem[] }) {
                             <Plus aria-hidden="true" />
                           </Button>
                         </div>
-                        <Button variant="ghost" size="xl" className="px-3 text-agua-profundo" onClick={() => removeFromCart(product.id)}>
+                        <Button variant="ghost" size="xl" className="px-3 text-lago" onClick={() => removeFromCart(product.id)}>
                           <Trash aria-hidden="true" />
                           Quitar<span className="sr-only"> {product.name} del carrito</span>
                         </Button>
@@ -108,15 +108,15 @@ export function CartView({ products }: { products: CatalogItem[] }) {
         )}
       </div>
 
-      <Card className="self-start rounded-lg border-2 border-ambar/50 bg-blanco text-base ring-0 lg:sticky lg:top-24">
+      <Card className="self-start rounded-3xl bg-blanco text-base ring-1 ring-border lg:sticky lg:top-24">
         <CardContent className="px-6">
-          <h2 className="font-heading text-2xl text-ambar">Resumen</h2>
+          <h2 className="font-heading tracking-tight font-semibold text-2xl text-marino">Resumen</h2>
           <p className="mt-4 flex items-baseline justify-between gap-4 text-xl">
             <span>Total productos</span>
-            <strong className="font-heading text-3xl font-normal text-tinta">{formatCop(total)}</strong>
+            <strong className="font-heading tracking-tight text-3xl font-semibold text-marino">{formatCop(total)}</strong>
           </p>
           <Separator className="my-4" />
-          <p className="text-tinta/85">El envío se paga contra entrega a InterRapidísimo, al recibir el paquete.</p>
+          <p className="text-marino/85">El envío se paga contra entrega a InterRapidísimo, al recibir el paquete.</p>
           {rows.length > 0 ? (
             <Button asChild size="xl" className="mt-6 w-full">
               <Link href="/checkout">Continuar con el pedido</Link>

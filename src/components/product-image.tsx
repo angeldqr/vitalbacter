@@ -16,7 +16,7 @@ export function ProductImage({ imagePath, name, sizes, priority = false, classNa
     );
   }
   return (
-    <div className={cn("relative aspect-[4/3] overflow-hidden bg-bruma", className)}>
+    <div className={cn("relative aspect-[4/3] overflow-hidden bg-escarcha", className)}>
       <Image src={src} alt={name} fill sizes={sizes} priority={priority} className="object-cover" />
     </div>
   );
@@ -26,7 +26,7 @@ export function ProductImage({ imagePath, name, sizes, priority = false, classNa
 export function ProductThumb({ imagePath, className }: { imagePath: string | null; className?: string }) {
   const src = productImageSrc(imagePath);
   return (
-    <div className={cn("relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md", src === FRASCO ? "bg-[#080b0d]" : "bg-bruma", className)}>
+    <div className={cn("relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md", src === FRASCO ? "bg-[#080b0d]" : "bg-escarcha", className)}>
       {src === FRASCO ? (
         <Image src={src} alt="" width={256} height={662} sizes="80px" className="h-full w-auto" />
       ) : (

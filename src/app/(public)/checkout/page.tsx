@@ -17,7 +17,7 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 md:py-16">
       <h1 className={titulo}>Datos del pedido</h1>
-      <p className="mt-4 max-w-[60ch] text-tinta/85">
+      <p className="mt-4 max-w-[60ch] text-marino/85">
         Complete sus datos para la entrega. En el siguiente paso pagará de forma segura con Wompi. El envío se paga contra entrega a InterRapidísimo.
       </p>
       <Suspense fallback={<p className="mt-8" role="status">Cargando su pedido…</p>}>

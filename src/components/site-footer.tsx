@@ -5,8 +5,8 @@ import { Separator } from "@/components/ui/separator";
 import { getContacto } from "@/data/contacto";
 import { FACEBOOK_URL, LEGAL_LINKS } from "@/data/site";
 
-const enlace = "inline-flex items-center gap-2 py-1 text-plata/90 underline-offset-4 hover:text-sol hover:underline";
-const titulo = "flex items-center gap-2 font-heading text-xl text-plata";
+const enlace = "inline-flex items-center gap-2 py-1 text-niebla/90 underline-offset-4 hover:text-sol hover:underline";
+const titulo = "flex items-center gap-2 font-heading text-xl text-niebla";
 
 async function ContactoFooter() {
   const { whatsapp, contactText } = await getContacto();
@@ -14,7 +14,7 @@ async function ContactoFooter() {
   if (!wa && !contactText) return null;
   return (
     <>
-      {contactText && <p className="mt-4 max-w-[36ch] text-plata/85">{contactText}</p>}
+      {contactText && <p className="mt-4 max-w-[36ch] text-niebla/85">{contactText}</p>}
       {wa && (
         <p className="mt-3">
           <a href={wa} target="_blank" rel="noopener noreferrer" className={`${enlace} font-semibold`}>
@@ -37,14 +37,14 @@ const TIENDA = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 bg-noche pt-14 pb-28 text-plata [&_:focus-visible]:outline-sol">
+    <footer className="mt-24 bg-abismo pt-14 pb-28 text-niebla [&_:focus-visible]:outline-sol">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
-          <p className="font-heading text-3xl text-sol">
+          <p className="font-heading tracking-tight font-semibold text-3xl text-sol">
             Vital Bacter H<sub className="text-[0.6em]">2</sub>O
           </p>
-          <p className="mt-3 max-w-[36ch] text-plata/85">Agua iónicamente fortalecida con plata coloidal.</p>
-          <ul className="mt-4 space-y-1 text-plata/85">
+          <p className="mt-3 max-w-[36ch] text-niebla/85">Agua iónicamente fortalecida con plata coloidal.</p>
+          <ul className="mt-4 space-y-1 text-niebla/85">
             <li className="flex items-center gap-2">
               <MapPin aria-hidden="true" className="size-5 shrink-0 text-sol" />
               Hecha en Barranquilla
@@ -102,11 +102,11 @@ export function SiteFooter() {
       </div>
 
       <div className="mx-auto mt-12 max-w-6xl px-5">
-        <Separator className="bg-plata/20" />
-        <p className="mt-6 max-w-[70ch] text-base text-plata/80">
+        <Separator className="bg-niebla/20" />
+        <p className="mt-6 max-w-[70ch] text-base text-niebla/80">
           Producto de uso externo. No reemplaza la consulta médica. Manténgase fuera del alcance de los niños.
         </p>
-        <p className="mt-2 text-base text-plata/80">Vital Bacter, Barranquilla, Colombia</p>
+        <p className="mt-2 text-base text-niebla/80">Vital Bacter, Barranquilla, Colombia</p>
       </div>
     </footer>
   );

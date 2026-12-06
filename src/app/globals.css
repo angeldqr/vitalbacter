@@ -5,19 +5,23 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-plata: #eef2f3;
-  --color-tinta: #1d2b33;
-  --color-agua: #2c6e8a;
-  --color-agua-profundo: #1d5870;
-  --color-ambar: #8a4314;
-  --color-sol: #f4c21b;
+  --color-niebla: #f2f5f8;
   --color-blanco: #ffffff;
-  --color-bruma: #dde7eb;
-  --color-noche: #121c22;
-  --color-alerta: #9b2c1f;
-  --font-display: var(--font-young-serif);
+  --color-marino: #0e2a44;
+  --color-abismo: #0a1f33;
+  --color-acero: #566779;
+  --color-escarcha: #dce4ec;
+  --color-lago: #1d5f98;
+  --color-cielo: #9ccaf0;
+  --color-sol: #f4c21b;
+  --color-alerta: #b23a2b;
+  --font-display: var(--font-hanken);
   --font-sans: var(--font-atkinson);
-  --font-heading: var(--font-young-serif);
+  --font-heading: var(--font-hanken);
+  /* Curvas: la de salida frena al final; la de rebote se pasa un poco y vuelve (lo que se presiona o aparece). */
+  --ease-salida: cubic-bezier(0.38, 0.49, 0, 1);
+  --ease-rebote: cubic-bezier(0.37, 1.42, 0.37, 1);
+  --animate-asentar: asentar 400ms var(--ease-salida) both;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -64,228 +68,78 @@ html {
 }
 
 body {
-  background: var(--color-plata);
-  color: var(--color-tinta);
-  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 1.125rem;
   line-height: 1.65;
 }
 
 /* Foco visible en todo el sitio; sobre fondos oscuros cambia de color. */
 :focus-visible {
-  outline: 3px solid var(--color-agua-profundo);
+  outline: 3px solid var(--color-lago);
   outline-offset: 3px;
 }
 .sobre-oscuro :focus-visible {
-  outline-color: var(--color-sol);
+  outline-color: var(--color-cielo);
 }
 
 ::selection {
-  background: var(--color-sol);
-  color: var(--color-tinta);
+  background: var(--color-cielo);
+  color: var(--color-marino);
 }
 
-@layer components {
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 3rem;
-    padding: 0.65rem 1.4rem;
-    border-radius: 0.375rem;
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-      background-color 0.15s,
-      color 0.15s;
-  }
-  .btn:disabled,
-  .btn[aria-disabled="true"] {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-  .btn-sol {
-    background: var(--color-sol);
-    color: var(--color-tinta);
-    box-shadow: inset 0 -3px 0 rgb(29 43 51 / 0.22);
-  }
-  .btn-sol:hover:not(:disabled) {
-    background: #ffd43d;
-  }
-  .btn-linea {
-    border: 2px solid var(--color-tinta);
-    color: var(--color-tinta);
-    background: transparent;
-  }
-  .btn-linea:hover:not(:disabled) {
-    background: var(--color-tinta);
-    color: var(--color-plata);
-  }
-
-  .enlace {
-    color: var(--color-agua-profundo);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
-  .enlace:hover {
-    text-decoration-thickness: 2px;
-  }
-
-  .campo {
-    width: 100%;
-    min-height: 3rem;
-    padding: 0.6rem 0.85rem;
-    border: 2px solid rgb(29 43 51 / 0.55);
-    border-radius: 0.375rem;
-    background: var(--color-blanco);
-    color: var(--color-tinta);
-    font: inherit;
-  }
-  .campo:disabled {
-    background: var(--color-bruma);
-    cursor: not-allowed;
-  }
-  .campo[aria-invalid="true"] {
-    border-color: var(--color-alerta);
-  }
-
-  /* Titulares: serif de etiqueta de botica. */
-  .titular {
-    font-family: var(--font-display), Georgia, serif;
-    color: var(--color-ambar);
-    line-height: 1.1;
-    text-wrap: balance;
-  }
-
-  /* Documentos legales: texto largo con subtítulos, listas y enlaces. */
-  .legal {
-    max-width: 68ch;
-  }
-  .legal h2 {
-    margin-top: 2.5rem;
-    font-family: var(--font-display), Georgia, serif;
-    font-size: 1.65rem;
-    line-height: 1.2;
-    color: var(--color-ambar);
-  }
-  .legal h3 {
-    margin-top: 1.5rem;
-    font-weight: 700;
-  }
-  .legal p,
-  .legal ul,
-  .legal ol,
-  .legal dl {
-    margin-top: 1rem;
-  }
-  .legal ul {
-    list-style: disc;
-    padding-left: 1.5rem;
-  }
-  .legal ol {
-    list-style: decimal;
-    padding-left: 1.5rem;
-  }
-  .legal li + li {
-    margin-top: 0.5rem;
-  }
-  .legal a {
-    color: var(--color-agua-profundo);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .legal dt {
-    font-weight: 700;
-  }
-  .legal dd {
-    margin-bottom: 0.75rem;
-  }
-
-  /* Texto corrido: renglones de menos de 70 caracteres. */
-  .prosa {
-    max-width: 62ch;
-  }
-  .prosa > * + * {
-    margin-top: 1rem;
-  }
-}
-
-/* Único momento de movimiento: anillos de agua que se abren al cargar la portada y quedan fijos. */
-.anillo {
-  position: absolute;
-  left: 50%;
-  top: 56%;
-  width: 62%;
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  border: 1px solid rgb(150 205 228 / 0.7);
-  transform: translate(-50%, -50%) scale(var(--escala));
-  opacity: 0.22;
-  animation: anillo 3.6s cubic-bezier(0.16, 0.7, 0.2, 1) var(--demora) both;
-}
-@keyframes anillo {
+/* Lo que aparece dentro de un diálogo: llega desenfocado y un poco más chico, y se asienta. */
+@keyframes asentar {
   from {
-    transform: translate(-50%, -50%) scale(0.5);
-    opacity: 0.8;
-  }
-  to {
-    transform: translate(-50%, -50%) scale(var(--escala));
-    opacity: 0.22;
+    opacity: 0;
+    filter: blur(10px);
+    transform: scale(0.97);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  /* animation: none y no 0.01ms: Radix espera animationend para desmontar y con una duración diminuta se lo pierde. */
   *,
   ::before,
   ::after {
     animation: none !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
 /* Tema shadcn con la paleta de la marca (solo modo claro). */
 :root {
-  --background: #eef2f3;
-  --foreground: #1d2b33;
+  --background: #f2f5f8;
+  --foreground: #0e2a44;
   --card: #ffffff;
-  --card-foreground: #1d2b33;
+  --card-foreground: #0e2a44;
   --popover: #ffffff;
-  --popover-foreground: #1d2b33;
-  --primary: #f4c21b;
-  --primary-foreground: #1d2b33;
-  --secondary: #dde7eb;
-  --secondary-foreground: #1d2b33;
-  --muted: #e4ebee;
-  --muted-foreground: #4a5a63;
-  --accent: #d6e6ee;
-  --accent-foreground: #1d5870;
-  --destructive: #9b2c1f;
-  --border: #cfd9de;
-  --input: #b9c6cc;
-  --ring: #1d5870;
-  --chart-1: #2c6e8a;
-  --chart-2: #8a4314;
+  --popover-foreground: #0e2a44;
+  --primary: #0e2a44;
+  --primary-foreground: #ffffff;
+  --secondary: #e4ebf2;
+  --secondary-foreground: #0e2a44;
+  --muted: #e9eef3;
+  --muted-foreground: #566779;
+  --accent: #e1edf8;
+  --accent-foreground: #1d5f98;
+  --destructive: #b23a2b;
+  --border: color-mix(in oklab, #0e2a44 13%, transparent);
+  --input: color-mix(in oklab, #0e2a44 26%, transparent);
+  --ring: #1d5f98;
+  --chart-1: #1d5f98;
+  --chart-2: #9ccaf0;
   --chart-3: #f4c21b;
-  --chart-4: #1d5870;
-  --chart-5: #1d2b33;
-  --radius: 0.5rem;
+  --chart-4: #566779;
+  --chart-5: #0e2a44;
+  --radius: 0.75rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1d2b33;
-  --sidebar-primary: #1d5870;
+  --sidebar-foreground: #0e2a44;
+  --sidebar-primary: #0e2a44;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #d6e6ee;
-  --sidebar-accent-foreground: #1d5870;
-  --sidebar-border: #cfd9de;
-  --sidebar-ring: #1d5870;
+  --sidebar-accent: #e1edf8;
+  --sidebar-accent-foreground: #1d5f98;
+  --sidebar-border: #dce4ec;
+  --sidebar-ring: #1d5f98;
 }
 
 @layer base {
@@ -300,5 +154,14 @@ body {
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading), system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    text-wrap: balance;
   }
 }

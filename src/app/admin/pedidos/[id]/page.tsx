@@ -29,7 +29,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     </div>
     <OrderAlert id={order.id} alert={order.alert} />
     <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-      <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><UserRound className="size-5 text-agua-profundo" aria-hidden="true" />Cliente</h2></CardTitle></CardHeader>
+      <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><UserRound className="size-5 text-lago" aria-hidden="true" />Cliente</h2></CardTitle></CardHeader>
         <CardContent className="space-y-5">
           <dl className="space-y-3">
             <Detail label="Nombre">{order.firstName} {order.lastName}</Detail>
@@ -43,7 +43,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           </a></Button>}
         </CardContent>
       </Card>
-      <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><Truck className="size-5 text-agua-profundo" aria-hidden="true" />Envío</h2></CardTitle></CardHeader>
+      <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><Truck className="size-5 text-lago" aria-hidden="true" />Envío</h2></CardTitle></CardHeader>
         <CardContent><dl className="space-y-3">
           <Detail label="Dirección">{order.address}</Detail>
           <Detail label="Destino">{order.city}, {order.department}</Detail>
@@ -51,7 +51,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <Detail label="Notas">{order.notes || "Sin notas"}</Detail>
         </dl><p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">El flete se paga contra entrega a InterRapidísimo.</p></CardContent>
       </Card>
-      <Card className="lg:col-span-2"><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><Package className="size-5 text-agua-profundo" aria-hidden="true" />Artículos</h2></CardTitle></CardHeader>
+      <Card className="lg:col-span-2"><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><Package className="size-5 text-lago" aria-hidden="true" />Artículos</h2></CardTitle></CardHeader>
         <CardContent className="px-0">
           <Table className="min-w-[30rem]"><TableHeader><TableRow className="bg-muted/50"><TableHead className="pl-4">Producto</TableHead><TableHead>Cantidad</TableHead><TableHead>Precio unitario</TableHead><TableHead className="pr-4 text-right">Importe</TableHead></TableRow></TableHeader>
             <TableBody>{items.map((item) => <TableRow key={item.id}><TableCell className="max-w-72 whitespace-normal py-4 pl-4">{item.name}</TableCell><TableCell>{item.quantity}</TableCell><TableCell className="tabular-nums">{formatMoney(item.unitPriceCop)}</TableCell><TableCell className="pr-4 text-right font-medium tabular-nums">{formatMoney(item.unitPriceCop * item.quantity)}</TableCell></TableRow>)}</TableBody>
@@ -59,7 +59,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <p className="flex items-center justify-between gap-4 px-4 pt-5 text-base"><span>Total productos</span><strong className="text-xl tabular-nums">{formatMoney(order.totalCop)}</strong></p>
         </CardContent>
       </Card>
-      <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><CreditCard className="size-5 text-agua-profundo" aria-hidden="true" />Pago</h2></CardTitle></CardHeader>
+      <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><CreditCard className="size-5 text-lago" aria-hidden="true" />Pago</h2></CardTitle></CardHeader>
         <CardContent><dl className="space-y-3">
           <Detail label="Estado">{statusLabels[order.status]}</Detail>
           <Detail label="Transacción">{order.wompiTransactionId || "Sin confirmar"}</Detail>

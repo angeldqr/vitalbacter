@@ -7,7 +7,7 @@ export function SectionHeading({ id, children, intro }: { id: string; children: 
       <h2 id={id} className={titulo}>
         {children}
       </h2>
-      {intro && <p className="mt-4 max-w-[60ch] text-tinta/85">{intro}</p>}
+      {intro && <p className="mt-4 max-w-[60ch] text-marino/85">{intro}</p>}
     </Reveal>
   );
 }

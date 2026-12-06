@@ -28,7 +28,7 @@ export default async function ProductsPage() {
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
               {product.imagePath ? <Image src={product.imagePath} alt="" width={56} height={56} className="size-full object-contain" unoptimized /> : <ImageOff className="size-5 text-muted-foreground" aria-hidden="true" />}
             </div>
-            <div className="max-w-64 whitespace-normal"><Link href={`/admin/productos/${product.id}`} className="font-medium text-agua-profundo underline-offset-4 hover:underline">{product.name}</Link><p className="mt-1 text-xs text-muted-foreground">{product.slug}</p></div>
+            <div className="max-w-64 whitespace-normal"><Link href={`/admin/productos/${product.id}`} className="font-medium text-lago underline-offset-4 hover:underline">{product.name}</Link><p className="mt-1 text-xs text-muted-foreground">{product.slug}</p></div>
           </div></TableCell>
           <TableCell className="font-medium tabular-nums">{formatMoney(product.priceCop)}</TableCell>
           <TableCell>{product.stock === 0 ? <Badge variant="destructive" className="h-auto py-1">Agotado</Badge> : <span className="tabular-nums">{product.stock} unidades</span>}</TableCell>

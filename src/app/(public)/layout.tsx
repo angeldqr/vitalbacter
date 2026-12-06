@@ -21,7 +21,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <>
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-sol focus:px-4 focus:py-3 focus:font-bold focus:text-tinta"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-sol focus:px-4 focus:py-3 focus:font-bold focus:text-marino"
       >
         Saltar al contenido
       </a>

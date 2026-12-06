@@ -82,7 +82,7 @@ export function AddToCartButton({
         Agregar al carrito
       </Button>
       {disponible === 0 && (
-        <p className="text-base text-tinta/80" role="status">
+        <p className="text-base text-marino/80" role="status">
           Ya tiene en el carrito todas las unidades disponibles.
         </p>
       )}

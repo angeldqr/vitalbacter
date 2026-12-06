@@ -44,7 +44,7 @@ export function SiteHeader({ products }: { products?: CatalogItem[] }) {
             </SheetTrigger>
             <SheetContent side="right" showCloseButton={false} className="w-[min(20rem,85vw)] gap-0 bg-blanco">
               <SheetHeader className="flex-row items-center justify-between border-b border-border py-2 pr-2 pl-5">
-                <SheetTitle className="font-heading text-2xl text-ambar">Menú</SheetTitle>
+                <SheetTitle className="font-heading tracking-tight font-semibold text-2xl text-marino">Menú</SheetTitle>
                 <SheetClose asChild>
                   <Button variant="ghost" size="icon-xl" aria-label="Cerrar el menú">
                     <X aria-hidden="true" />
@@ -57,7 +57,7 @@ export function SiteHeader({ products }: { products?: CatalogItem[] }) {
                   {NAV_LINKS.map((l) => (
                     <li key={l.href}>
                       <SheetClose asChild>
-                        <Link href={l.href} className="block rounded-md px-3 py-3 text-lg font-semibold text-tinta hover:bg-bruma">
+                        <Link href={l.href} className="block rounded-md px-3 py-3 text-lg font-semibold text-marino hover:bg-escarcha">
                           {l.label}
                         </Link>
                       </SheetClose>

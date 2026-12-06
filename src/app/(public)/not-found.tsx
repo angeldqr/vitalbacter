@@ -11,7 +11,7 @@ export default function NotFound() {
         <Button asChild size="xl">
           <Link href="/">Ir al inicio</Link>
         </Button>
-        <Button asChild size="xl" variant="outline" className="border-tinta/30">
+        <Button asChild size="xl" variant="outline" className="border-marino/30">
           <Link href="/#productos">Ver productos</Link>
         </Button>
       </div>

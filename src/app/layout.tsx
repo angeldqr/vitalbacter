@@ -1,14 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Young_Serif } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Hanken_Grotesk } from "next/font/google";
 import { SITE_URL } from "@/data/site";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Providers } from "@/components/providers";
 
 
-const youngSerif = Young_Serif({
-  variable: "--font-young-serif",
-  weight: "400",
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
 });
 
@@ -42,11 +41,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#eef2f3" };
+export const viewport: Viewport = { themeColor: "#f2f5f8" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CO" className={cn("h-full antialiased font-sans", youngSerif.variable, atkinson.variable)}>
+    <html lang="es-CO" className={cn("h-full antialiased font-sans", hanken.variable, atkinson.variable)}>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
       </body>

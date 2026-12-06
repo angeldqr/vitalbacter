@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { prosa, titulo } from "@/components/styles";
-import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { FUENTES } from "@/data/contenido";
 
@@ -17,7 +16,7 @@ export default function PlataColoidal() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-12 md:py-16">
       <h1 className={titulo}>Plata coloidal: qué es y qué dicen las fuentes</h1>
-      <p className="mt-5 max-w-[56ch] font-heading text-2xl leading-snug text-tinta">
+      <p className="mt-5 max-w-[56ch] font-heading tracking-tight font-semibold text-2xl leading-snug text-marino">
         Esta página reúne lo que se sabe de la plata coloidal, con sus fuentes, para que usted decida con información.
       </p>
 
@@ -79,22 +78,18 @@ export default function PlataColoidal() {
       <Separator className="mt-12" />
 
       <section aria-labelledby="titulo-fuentes" className="mt-10">
-        <h2 id="titulo-fuentes" className="font-heading text-[1.65rem] leading-tight text-ambar">
+        <h2 id="titulo-fuentes" className="font-heading tracking-tight font-semibold text-[1.65rem] leading-tight text-marino">
           Fuentes
         </h2>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-5 divide-y divide-border border-y border-border">
           {FUENTES.map((f) => (
-            <li key={f.url}>
-              <Card className="h-full rounded-lg bg-blanco py-5 text-base ring-border">
-                <CardContent className="flex h-full flex-col gap-3 px-5">
-                  <p className="font-semibold text-tinta">{f.titulo}</p>
-                  <a href={f.url} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex items-center gap-2 font-semibold text-agua-profundo underline underline-offset-[0.2em] hover:decoration-2">
-                    Abrir la fuente
-                    <ExternalLink aria-hidden="true" className="size-4" />
-                    <span className="sr-only"> (se abre en una pestaña nueva)</span>
-                  </a>
-                </CardContent>
-              </Card>
+            <li key={f.url} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+              <p className="font-semibold text-marino">{f.titulo}</p>
+              <a href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 text-base font-semibold text-lago underline underline-offset-[0.2em] hover:decoration-2">
+                Abrir la fuente
+                <ExternalLink aria-hidden="true" className="size-4" />
+                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              </a>
             </li>
           ))}
         </ul>

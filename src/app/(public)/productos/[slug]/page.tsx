@@ -8,9 +8,7 @@ import { AddToCartButton } from "@/components/add-to-cart-button";
 import { JsonLd } from "@/components/json-ld";
 import { ProductImage } from "@/components/product-image";
 import { enlace, titulo } from "@/components/styles";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatCop, productImageSrc } from "@/data/format";
 import { SITE_NAME, SITE_URL } from "@/data/site";
@@ -60,18 +58,16 @@ async function Detalle({ params }: { params: PageProps<"/productos/[slug]">["par
         Todos los productos
       </Link>
       <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-14">
-        <Card className="self-start rounded-lg border-2 border-ambar/50 bg-blanco p-1.5 ring-0">
-          <div className="overflow-hidden rounded-md border border-ambar/25">
-            <ProductImage imagePath={p.imagePath} name={p.name} sizes="(min-width: 768px) 45vw, 90vw" priority />
-          </div>
-        </Card>
+        <div className="self-start overflow-hidden rounded-3xl ring-1 ring-border">
+          <ProductImage imagePath={p.imagePath} name={p.name} sizes="(min-width: 768px) 45vw, 90vw" priority />
+        </div>
         <div>
-          <Badge variant="outline" className={`h-7 rounded-md px-2.5 text-sm font-bold ${p.stock > 0 ? "border-agua-profundo/40 text-agua-profundo" : "border-ambar/40 text-ambar"}`}>
+          <Badge variant="outline" className={`h-7 rounded-full px-3 text-sm font-semibold ${p.stock > 0 ? "border-lago/40 text-lago" : "border-marino/40 text-marino"}`}>
             {p.stock > 0 ? "Disponible" : "Agotado"}
           </Badge>
           <h1 className={`${titulo} mt-4`}>{p.name}</h1>
-          <p className="mt-5 font-heading text-4xl text-tinta">{formatCop(p.priceCop)}</p>
-          <p className="mt-1 text-base text-tinta/85">El envío se paga contra entrega a InterRapidísimo.</p>
+          <p className="mt-5 font-heading text-4xl font-semibold tracking-tight text-marino tabular-nums">{formatCop(p.priceCop)}</p>
+          <p className="mt-1 text-base text-acero">El envío se paga contra entrega a InterRapidísimo.</p>
           <div className="mt-6 max-w-sm">
             <AddToCartButton productId={p.id} stock={p.stock} name={p.name} withQuantity />
           </div>
@@ -85,16 +81,16 @@ async function Detalle({ params }: { params: PageProps<"/productos/[slug]">["par
               </div>
             </>
           )}
-          <Alert role="note" className="mt-8 rounded-lg border-sol bg-sol/10 px-4 py-3 text-base text-tinta *:[svg]:size-5 *:[svg]:text-ambar">
-            <TriangleAlert aria-hidden="true" />
-            <AlertDescription className="text-base text-tinta">
+          <p role="note" className="mt-8 flex gap-3 border-l-4 border-alerta/70 py-1 pl-4 text-base text-marino">
+            <TriangleAlert aria-hidden="true" className="mt-1 size-5 shrink-0 text-alerta" />
+            <span>
               Producto de uso externo. No ingerir. No reemplaza la consulta médica.{" "}
               <Link href="/#modo-de-uso" className={enlace}>
                 Lea el modo de uso y las precauciones
               </Link>
               .
-            </AlertDescription>
-          </Alert>
+            </span>
+          </p>
         </div>
       </div>
       <JsonLd data={json} />

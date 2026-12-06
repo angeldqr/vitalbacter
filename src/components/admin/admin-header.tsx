@@ -20,7 +20,7 @@ const navigation = [
 export function AdminBrand() {
   return <Link href="/admin" className="flex shrink-0 items-center gap-2.5 rounded-md" aria-label="Vital Bacter, administración">
     <Image src="/images/logo-vital-bacter.jpg" alt="" width={550} height={460} className="h-10 w-auto" />
-    <span className="leading-tight"><span className="block font-heading text-lg text-ambar">Vital Bacter</span>
+    <span className="leading-tight"><span className="block font-heading tracking-tight font-semibold text-lg text-marino">Vital Bacter</span>
       <span className="block text-xs text-muted-foreground">Administración</span></span>
   </Link>;
 }
@@ -38,7 +38,7 @@ export function AdminHeader() {
       {!login && <>
         <nav className="hidden self-stretch lg:flex" aria-label="Administración">
           {navigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
-            className={`flex items-center gap-2 border-b-2 px-3 text-sm font-medium ${active(href) ? "border-agua-profundo text-agua-profundo" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+            className={`flex items-center gap-2 border-b-2 px-3 text-sm font-medium ${active(href) ? "border-lago text-lago" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
             <Icon className="size-4" aria-hidden="true" />{label}
           </Link>)}
         </nav>
@@ -57,7 +57,7 @@ export function AdminHeader() {
               <nav className="grid gap-1 px-3" aria-label="Administración móvil">
                 {navigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={() => setOpen(false)}
                   aria-current={active(href) ? "page" : undefined}
-                  className={`flex min-h-12 items-center gap-3 rounded-lg border-l-2 px-4 text-base font-medium ${active(href) ? "border-agua-profundo bg-secondary text-agua-profundo" : "border-transparent text-foreground hover:bg-muted"}`}>
+                  className={`flex min-h-12 items-center gap-3 rounded-lg border-l-2 px-4 text-base font-medium ${active(href) ? "border-lago bg-secondary text-lago" : "border-transparent text-foreground hover:bg-muted"}`}>
                   <Icon className="size-5" aria-hidden="true" />{label}
                 </Link>)}
               </nav>

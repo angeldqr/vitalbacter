@@ -49,7 +49,7 @@ export default async function OrdersPage({ searchParams }: {
           <TableHeader><TableRow className="bg-muted/50"><TableHead className="pl-4 sm:pl-6">Pedido y cliente</TableHead><TableHead>Estado</TableHead><TableHead>Total</TableHead><TableHead>Fecha</TableHead><TableHead className="pr-4 text-right sm:pr-6"><span className="sr-only">Acciones</span></TableHead></TableRow></TableHeader>
           <TableBody>{rows.slice(0, 50).map((order) => <TableRow key={order.id}>
             <TableCell className="max-w-72 whitespace-normal py-4 pl-4 sm:pl-6">
-              <Link href={`/admin/pedidos/${order.id}`} className="inline-flex items-start gap-1.5 break-all font-medium text-agua-profundo underline-offset-4 hover:underline">
+              <Link href={`/admin/pedidos/${order.id}`} className="inline-flex items-start gap-1.5 break-all font-medium text-lago underline-offset-4 hover:underline">
                 {order.alert && <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-label="Requiere revisión" />}{order.reference}
               </Link>
               <p className="mt-1 text-foreground">{order.firstName} {order.lastName}</p><p className="text-muted-foreground">{order.city}</p>
