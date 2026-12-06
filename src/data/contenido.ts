@@ -1,4 +1,4 @@
-// Textos del sitio. Fuente: docs/contenido.md. Tono prudente: sin promesas de cura.
+// Textos del sitio. Fuente: docs/contenido.md. Tono positivo, sin prometer curas de enfermedades.
 
 export const USOS = [
   {
@@ -20,25 +20,26 @@ export const USOS = [
 ] as const;
 
 export const PRECAUCIONES = [
-  "No reemplaza la consulta médica. Si los síntomas continúan o empeoran, consulte a un profesional de la salud.",
-  "No ingerir.",
-  "El consumo de plata por vía oral puede causar argiria: una coloración gris azulada de la piel que suele ser permanente.",
-  "La plata puede reducir la absorción de algunos medicamentos (por ejemplo, ciertos antibióticos y la levotiroxina). Si toma medicamentos, consulte a su médico antes de usarlo.",
-  "Embarazo, lactancia y niños: consultar al médico antes de usarlo.",
-  "Suspender el uso si aparece irritación.",
+  "Es de uso externo: no se ingiere. En gárgaras y buches, escupa después.",
+  "Si está en embarazo o lactancia, toma medicamentos o lo va a usar en un niño, consulte antes a su médico.",
+  "Suspenda el uso si aparece irritación.",
   "Manténgase fuera del alcance de los niños. No requiere refrigeración.",
 ] as const;
 
 export const FAQ = [
   {
-    pregunta: "¿La plata coloidal cura infecciones?",
+    pregunta: "¿Para qué sirve Vital Bacter?",
     respuesta:
-      "No hay estudios suficientes que demuestren que la plata coloidal cure enfermedades, y las autoridades sanitarias de Estados Unidos (FDA) no la reconocen como tratamiento. Úsela como producto de uso externo y de higiene, y consulte al médico ante cualquier infección.",
+      "Es agua con plata iónica y coloidal para el cuidado externo. Según el fabricante, ayuda a mantener limpia la piel con tendencia al acné, calma la irritación después de afeitarse, sirve para gárgaras y buches, para el cuero cabelludo y las uñas, y para desinfectar frutas y verduras.",
+  },
+  {
+    pregunta: "¿En cuánto tiempo se ven resultados?",
+    respuesta:
+      "Depende de cada persona y de la constancia. Muchos de nuestros clientes cuentan que notaron cambios en la piel en pocos días de uso diario.",
   },
   {
     pregunta: "¿Puedo tomarla?",
-    respuesta:
-      "No. El fabricante indica uso externo y gárgaras sin tragar. Tomar plata de forma repetida puede causar argiria.",
+    respuesta: "No. Es un producto de uso externo. En gárgaras y buches se escupe después, sin tragar.",
   },
   {
     pregunta: "¿Cómo pago?",
@@ -60,23 +61,15 @@ export const FAQ = [
 
 export const FUENTES = [
   {
-    titulo: "NCCIH (Institutos Nacionales de Salud de EE. UU.): Colloidal Silver: What You Need To Know",
-    url: "https://www.nccih.nih.gov/health/colloidal-silver",
+    titulo: "Revisión 2024: apósitos comerciales con plata, estudios de laboratorio y clínicos en heridas crónicas y quemaduras",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11429284/",
   },
   {
-    titulo: "Mayo Clinic: Colloidal silver supplements: Are they safe?",
-    url: "https://www.mayoclinic.org/healthy-lifestyle/consumer-health/expert-answers/antibiotics/faq-20058061",
+    titulo: "Revisión 2023: efecto beneficioso de los apósitos con plata y nanopartículas de plata en la cicatrización",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9864212/",
   },
   {
-    titulo: "FDA: regla final de 1999 sobre productos de venta libre con plata coloidal (21 CFR 310.548)",
-    url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-D/part-310/subpart-E/section-310.548",
-  },
-  {
-    titulo: "INVIMA: alerta sanitaria por producto fraudulento con plata coloidal",
-    url: "https://www.invima.gov.co/alertas-sanitarias/producto-fraudulento-yaku-plata-coloidal",
-  },
-  {
-    titulo: "INVIMA: productos fraudulentos promocionados para prevenir o tratar COVID-19",
-    url: "https://www.invima.gov.co/alertas-sanitarias/productos-fraudulentos-promocionados-para-prevenir-o-tratar-covid-19",
+    titulo: "Revisión sistemática 2021: nanopartículas de oro y plata en el tratamiento del acné (Journal of Drugs in Dermatology)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/34076399/",
   },
 ] as const;

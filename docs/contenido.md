@@ -1,13 +1,13 @@
 # Contenido del sitio
 
-Textos base para cada sección. Tono informativo y prudente: se describe el producto y su uso según el fabricante, sin prometer curas. Lo marcado con **[confirmar]** depende de datos del dueño.
+Textos base para cada sección. Tono positivo y comercial: se destacan la acción antimicrobiana de la plata, sus usos actuales y las opiniones de clientes, sin prometer curas de enfermedades. Lo marcado con **[confirmar]** depende de datos del dueño.
 
 ## Reglas de redacción
 
 - Usar: "según el fabricante", "uso externo", "uso tradicional", "experiencias de clientes".
 - No usar: "cura", "trata", "elimina enfermedades", "sin contraindicaciones", "aniquila todo microbio", "100 % efectivo", ni nombres de enfermedades como promesa de resultado.
 - Cada sección de uso va acompañada de las precauciones.
-- Los testimonios publicados hablan solo de compras, entregas y atención.
+- Los testimonios son comentarios reales de clientes: solo nombre e inicial del apellido, y capturas con nombres y fotos ocultos.
 
 ## Hero
 

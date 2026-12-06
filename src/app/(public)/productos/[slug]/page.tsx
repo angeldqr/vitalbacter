@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -81,12 +81,12 @@ async function Detalle({ params }: { params: PageProps<"/productos/[slug]">["par
               </div>
             </>
           )}
-          <p role="note" className="mt-8 flex gap-3 border-l-4 border-alerta/70 py-1 pl-4 text-base text-marino">
-            <TriangleAlert aria-hidden="true" className="mt-1 size-5 shrink-0 text-alerta" />
+          <p role="note" className="mt-8 flex gap-3 border-l-4 border-lago/40 py-1 pl-4 text-base text-marino">
+            <Info aria-hidden="true" className="mt-1 size-5 shrink-0 text-lago" />
             <span>
-              Producto de uso externo. No ingerir. No reemplaza la consulta médica.{" "}
+              Producto de uso externo.{" "}
               <Link href="/#modo-de-uso" className={enlace}>
-                Lea el modo de uso y las precauciones
+                Vea cómo usarlo
               </Link>
               .
             </span>

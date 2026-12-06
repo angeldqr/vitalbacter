@@ -1,4 +1,4 @@
-import { Apple, Hand, Pipette, ShowerHead, SprayCan, TriangleAlert } from "lucide-react";
+import { Apple, Hand, Info, Pipette, ShowerHead, SprayCan } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PRECAUCIONES, USOS } from "@/data/contenido";
@@ -38,10 +38,10 @@ export function ModoDeUso() {
             ))}
           </Tabs>
 
-          <aside role="note" aria-labelledby="titulo-precauciones" className="self-start border-l-4 border-alerta/70 pl-6 text-base">
+          <aside role="note" aria-labelledby="titulo-precauciones" className="self-start border-l-4 border-lago/40 pl-6 text-base">
             <h3 id="titulo-precauciones" className="flex items-center gap-2 text-2xl text-marino">
-              <TriangleAlert aria-hidden="true" className="size-6 shrink-0 text-alerta" />
-              Antes de usarlo
+              <Info aria-hidden="true" className="size-6 shrink-0 text-lago" />
+              Para usarlo bien
             </h3>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-marino marker:text-acero">
               {PRECAUCIONES.map((p) => (

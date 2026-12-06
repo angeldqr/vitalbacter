@@ -6,15 +6,15 @@ import { enlace } from "@/components/styles";
 const NOTAS = [
   {
     icono: FlaskConical,
-    titulo: "Iónica y coloidal",
+    titulo: "Antimicrobiana por naturaleza",
     texto:
-      "Muchos productos del mercado combinan partículas con plata disuelta en forma de iones; por eso Vital Bacter se presenta como «agua iónicamente fortalecida».",
+      "Los iones de plata se adhieren a bacterias y hongos y frenan su actividad. Por eso la plata se usa desde hace siglos para conservar el agua y limpiar heridas.",
   },
   {
     icono: Leaf,
-    titulo: "Usos tradicionales",
+    titulo: "Confiada por la medicina",
     texto:
-      "La plata se conoce desde hace siglos por su acción contra microorganismos en superficies, y hoy se usa en algunos apósitos y productos médicos regulados.",
+      "Hoy está en apósitos para quemaduras y heridas que se usan en hospitales, en recubrimientos de material médico y en filtros para potabilizar agua.",
   },
 ];
 
@@ -43,14 +43,14 @@ export function QueEs() {
         <div className="md:pl-8">
           <h3 className="flex items-center gap-2 text-xl text-marino">
             <BookOpen aria-hidden="true" className="size-5 shrink-0 text-lago" />
-            Qué dice la evidencia
+            Iónica y coloidal
           </h3>
           <p className="mt-3 text-acero">
-            Esos usos médicos están aprobados para productos específicos; no significa que cualquier preparación de plata
-            sirva para tratar enfermedades.
+            Vital Bacter combina partículas de plata con plata disuelta en forma de iones; por eso es «agua iónicamente
+            fortalecida».
           </p>
           <Link href="/plata-coloidal" className={`${enlace} mt-4 inline-block`}>
-            Leer más y ver las fuentes
+            Por qué funciona la plata
           </Link>
         </div>
       </div>
