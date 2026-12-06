@@ -23,7 +23,7 @@ next-env.d.ts
 *.db-journal
 *.db-wal
 *.db-shm
-uploads/
+/uploads/
 
 # material crudo
 /assets/
