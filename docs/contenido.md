@@ -4,8 +4,8 @@ Textos base para cada sección. Tono positivo y comercial: se destacan la acció
 
 ## Reglas de redacción
 
-- Usar: "según el fabricante", "uso externo", "uso tradicional", "experiencias de clientes".
-- No usar: "cura", "trata", "elimina enfermedades", "sin contraindicaciones", "aniquila todo microbio", "100 % efectivo". Los beneficios cosméticos (acné, impurezas, irritación) van atribuidos al fabricante o a los clientes, nunca como cura.
+- Usar: "uso externo", "uso tradicional", "experiencias de clientes". El dueño fabrica el producto: no escribir "según el fabricante".
+- No usar: "cura", "trata", "elimina enfermedades", "sin contraindicaciones", "aniquila todo microbio", "100 % efectivo". Los beneficios cosméticos (acné, impurezas, irritación) se presentan como cuidado de la piel o como experiencia de clientes, nunca como cura.
 - Cada sección de uso va acompañada de las precauciones.
 - Los testimonios son comentarios reales de clientes: solo nombre e inicial del apellido, y capturas con nombres y fotos ocultos.
 
@@ -24,7 +24,7 @@ La plata se conoce desde hace siglos por su acción contra microorganismos en su
 
 Concentración del producto: **[confirmar] ppm**.
 
-## Cómo se usa (según el fabricante)
+## Cómo se usa
 
 | Uso | Indicación |
 |---|---|
@@ -50,7 +50,7 @@ Concentración del producto: **[confirmar] ppm**.
 No hay estudios suficientes que demuestren que la plata coloidal cure enfermedades, y las autoridades sanitarias de Estados Unidos (FDA) no la reconocen como tratamiento. Úsela como producto de uso externo y de higiene, y consulte al médico ante cualquier infección.
 
 **¿Puedo tomarla?**
-No. El fabricante indica uso externo y gárgaras sin tragar. Tomar plata de forma repetida puede causar argiria.
+No. Es de uso externo y las gárgaras se hacen sin tragar. Tomar plata de forma repetida puede causar argiria.
 
 **¿Cómo pago?**
 Al confirmar el pedido se abre la pasarela segura de Wompi, donde puede pagar con Nequi, Daviplata, PSE (cuentas bancarias) o tarjeta.

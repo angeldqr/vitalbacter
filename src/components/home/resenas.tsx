@@ -7,14 +7,15 @@ import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPublishedReviews, getPublishedShipmentProofs } from "@/lib/data/catalog";
 
+type Resena = Awaited<ReturnType<typeof getPublishedReviews>>[number];
+
 const COLUMNAS = "columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid";
 
 export function ResenasCargando() {
   return (
-    <div className={`mt-10 ${COLUMNAS}`} role="status" aria-label="Cargando opiniones">
-      {[0, 1, 2].map((i) => (
-        <Skeleton key={i} className="h-44 rounded-3xl bg-escarcha" />
-      ))}
+    <div className="mt-10 space-y-6 border-t border-border pt-10" role="status" aria-label="Cargando opiniones">
+      <Skeleton className="h-24 rounded-2xl bg-escarcha" />
+      <Skeleton className="h-40 rounded-2xl bg-escarcha" />
     </div>
   );
 }
@@ -43,34 +44,64 @@ function Publicacion({ src, autor }: { src: string; autor: string }) {
   );
 }
 
+function Autor({ r }: { r: Resena }) {
+  return (
+    <span className="font-semibold text-marino">
+      {r.authorLabel}
+      {r.city && <span className="font-normal text-acero">, {r.city}</span>}
+    </span>
+  );
+}
+
+/** La primera opinión va destacada en grande; las demás, en columnas separadas por filetes, sin cajas. */
 export async function Resenas() {
   await connection();
   const reviews = await getPublishedReviews();
   if (reviews.length === 0) {
     return <p className="mt-6 max-w-[60ch] text-acero">Pronto publicaremos aquí las opiniones de nuestros clientes.</p>;
   }
+  const conTexto = reviews.filter((r) => r.text);
+  const soloImagen = reviews.filter((r) => !r.text && r.imagePath);
+  const [destacada, ...resto] = conTexto;
 
   return (
-    <div className={`mt-10 ${COLUMNAS}`}>
-      {reviews.map((r) =>
-        !r.text && r.imagePath ? (
-          <ImagenAmpliable key={r.id} src={r.imagePath} alt={`Comentario de ${r.authorLabel}`} width={760} height={480}>
-            <p className="font-semibold text-marino">{r.authorLabel}</p>
-          </ImagenAmpliable>
-        ) : (
-        <figure key={r.id} className="rounded-3xl bg-blanco p-6 ring-1 ring-border">
-          <blockquote className="text-lg leading-relaxed text-marino">«{r.text}»</blockquote>
-          <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <span className="font-semibold text-marino">
-              {r.authorLabel}
-              {r.city && <span className="font-normal text-acero">, {r.city}</span>}
-            </span>
-            {r.imagePath && <Publicacion src={r.imagePath} autor={r.authorLabel} />}
+    <>
+      {destacada && (
+        <figure className="mt-10 grid gap-6 border-t border-border pt-10 md:grid-cols-12">
+          <blockquote className="font-heading text-2xl leading-snug font-medium tracking-tight text-marino sm:text-3xl md:col-span-9">
+            «{destacada.text}»
+          </blockquote>
+          <figcaption className="flex flex-col items-start gap-1 md:col-span-3 md:items-end md:text-right">
+            <Autor r={destacada} />
+            {destacada.imagePath && <Publicacion src={destacada.imagePath} autor={destacada.authorLabel} />}
           </figcaption>
         </figure>
-        ),
       )}
-    </div>
+      {resto.length > 0 && (
+        <ul className="mt-12 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          {resto.map((r) => (
+            <li key={r.id} className="border-t border-border py-6">
+              <figure>
+                <blockquote className="text-lg leading-relaxed text-marino">«{r.text}»</blockquote>
+                <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <Autor r={r} />
+                  {r.imagePath && <Publicacion src={r.imagePath} autor={r.authorLabel} />}
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      )}
+      {soloImagen.length > 0 && (
+        <div className={`mt-10 ${COLUMNAS}`}>
+          {soloImagen.map((r) => (
+            <ImagenAmpliable key={r.id} src={r.imagePath!} alt={`Comentario de ${r.authorLabel}`} width={760} height={480}>
+              <p className="font-semibold text-marino">{r.authorLabel}</p>
+            </ImagenAmpliable>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 

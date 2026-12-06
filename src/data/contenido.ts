@@ -31,7 +31,7 @@ export const FAQ = [
   {
     pregunta: "¿Para qué sirve Vital Bacter?",
     respuesta:
-      "Es agua con plata iónica y coloidal para el cuidado externo. Según el fabricante, ayuda a mantener limpia la piel con tendencia al acné, calma la irritación después de afeitarse, sirve para gárgaras y buches, para el cuero cabelludo y las uñas, y para desinfectar frutas y verduras.",
+      "Es agua con plata iónica y coloidal para el cuidado externo. Ayuda a mantener limpia la piel con tendencia al acné, calma la irritación después de afeitarse, sirve para gárgaras y buches, para el cuero cabelludo y las uñas, y para desinfectar frutas y verduras.",
   },
   {
     pregunta: "¿En cuánto tiempo se ven resultados?",

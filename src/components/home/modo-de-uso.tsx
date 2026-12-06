@@ -9,7 +9,7 @@ export function ModoDeUso() {
   return (
     <section id="modo-de-uso" aria-labelledby="titulo-uso" className="border-y border-border bg-blanco">
       <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-        <SectionHeading id="titulo-uso" intro="Según el fabricante. Es un producto de uso externo.">
+        <SectionHeading id="titulo-uso" intro="Es un producto de uso externo. Elija para qué lo va a usar.">
           Modo de uso
         </SectionHeading>
 

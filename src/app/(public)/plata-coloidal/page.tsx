@@ -59,7 +59,7 @@ export default function PlataColoidal() {
           <li>Si toma medicamentos, está en embarazo o lactancia, o es para un niño, consulte antes a su médico.</li>
         </ul>
         <p>
-          Vea el <Link href="/#modo-de-uso">modo de uso según el fabricante</Link>.
+          Vea el <Link href="/#modo-de-uso">modo de uso</Link>.
         </p>
       </div>
 
