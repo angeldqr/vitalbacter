@@ -12,6 +12,7 @@ import { PAYMENT_ALERTS } from "../domain/order-state";
 import { markOrderAlertReviewed } from "./order-alerts";
 import { writeTransaction } from "./transaction";
 import { restoreStock } from "./inventory";
+import { purgeUnpaidOrders, UNPAID_RETENTION_MS } from "./checkout";
 
 let client: Client;
 let database: typeof db;
@@ -208,5 +209,48 @@ describe("aplicación transaccional del pago", () => {
     expect(state.order.alert).toBeNull();
     expect(state.order.status).toBe("pending");
     expect(state.product.stock).toBe(5);
+  });
+});
+
+describe("historial del pedido", () => {
+  const history = () => database.select().from(schema.orderEvents).orderBy(schema.orderEvents.id);
+
+  it("registra cada intento de pago con medio, monto y transacción, y el cambio de estado", async () => {
+    await applyPayment({ ...transaction, id: "intento-rechazado", status: "DECLINED" }, database);
+    await applyPayment(transaction, database);
+    await applyPayment(transaction, database);
+    const events = await history();
+    const payments = events.filter((event) => event.type === "payment");
+    expect(payments.map((event) => [event.status, event.transactionId, event.amountCop, event.paymentMethod])).toEqual([
+      ["DECLINED", "intento-rechazado", 50000, "NEQUI"],
+      ["APPROVED", "pago-ejemplo", 50000, "NEQUI"],
+    ]);
+    expect(events.filter((event) => event.type === "status").map((event) => event.status)).toEqual(["declined", "paid"]);
+  });
+
+  it("registra alertas y su revisión", async () => {
+    await database.update(schema.products).set({ stock: 1 });
+    await applyPayment(transaction, database);
+    await markOrderAlertReviewed(1, PAYMENT_ALERTS.stock, database, "Mario");
+    const events = await history();
+    expect(events.some((event) => event.type === "alert" && event.detail === PAYMENT_ALERTS.stock)).toBe(true);
+    expect(events.at(-1)).toMatchObject({ type: "alert_reviewed", actor: "Mario" });
+  });
+
+  it("borra a los 30 días solo los pedidos que nunca se pagaron, con sus artículos e historial", async () => {
+    const old = new Date(Date.now() - UNPAID_RETENTION_MS - 1000);
+    await database.update(schema.orders).set({ createdAt: old }).where(eq(schema.orders.id, 1));
+    await database.insert(schema.orderEvents).values({ orderId: 1, type: "created", detail: "Creado", actor: "Tienda" });
+    await database.insert(schema.orders).values({
+      id: 2, reference: "VB-PAGADO", status: "delivered", firstName: "Cliente", lastName: "de ejemplo",
+      email: "ejemplo@correo.com", phone: "3000000000", idNumber: "00000000", department: "Atlántico",
+      city: "Barranquilla", address: "Dirección de ejemplo", subtotalCop: 50000, totalCop: 50000,
+      dataConsentAt: old, paidAt: old, createdAt: old,
+    });
+    expect(await writeTransaction((tx) => purgeUnpaidOrders(tx), database)).toBe(1);
+    const remaining = await database.select().from(schema.orders);
+    expect(remaining.map((order) => order.id)).toEqual([2]);
+    expect(await database.select().from(schema.orderItems)).toHaveLength(0);
+    expect(await history()).toHaveLength(0);
   });
 });

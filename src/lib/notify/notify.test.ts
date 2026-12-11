@@ -2,14 +2,36 @@ import { afterEach, expect, it, vi } from "vitest";
 import { notifyOrderAlert, notifyPaidOrder } from "./index";
 import type { Order } from "../contracts";
 
-const { send } = vi.hoisted(() => ({ send: vi.fn(async () => ({ error: null })) }));
+const { send, sendMail } = vi.hoisted(() => ({ send: vi.fn(async () => ({ error: null })), sendMail: vi.fn(async () => ({})) }));
 vi.mock("resend", () => ({ Resend: class { emails = { send }; } }));
+vi.mock("nodemailer", () => ({ default: { createTransport: () => ({ sendMail }) } }));
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 const order = { reference: "VB-EJEMPLO", totalCop: 25000, email: "ejemplo@correo.com", city: "Barranquilla" } as Order;
 
+const CHANNEL_KEYS = ["RESEND_API_KEY", "EMAIL_FROM", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "CALLMEBOT_PHONE", "CALLMEBOT_APIKEY"];
+
+it("usa SMTP (Gmail) cuando está configurado y manda al dueño los datos para despachar", async () => {
+  for (const key of CHANNEL_KEYS) vi.stubEnv(key, "");
+  vi.stubEnv("SMTP_HOST", "smtp.ejemplo.com");
+  vi.stubEnv("SMTP_USER", "ejemplo@correo.com");
+  vi.stubEnv("SMTP_PASSWORD", "clave-de-aplicacion");
+  vi.stubEnv("EMAIL_FROM", "Vital Bacter <ejemplo@correo.com>");
+  vi.stubEnv("OWNER_EMAIL", "ejemplo+dueno@correo.com");
+  const full = { ...order, id: 7, firstName: "Ana", lastName: "Pérez", idNumber: "12345678", phone: "3000000000",
+    address: "Calle de ejemplo 1", department: "Atlántico", paymentMethod: "NEQUI" } as Order;
+  await notifyPaidOrder(full, [{ name: "Spray", quantity: 2, unitPriceCop: 12500 }]);
+  expect(send).not.toHaveBeenCalled();
+  expect(sendMail).toHaveBeenCalledTimes(2);
+  const owner = sendMail.mock.calls.map((call) => (call as unknown[])[0] as { to: string; text: string }).find((mail) => mail.to === "ejemplo+dueno@correo.com");
+  expect(owner?.text).toContain("Cédula: 12345678");
+  expect(owner?.text).toContain("Calle de ejemplo 1");
+  expect(owner?.text).toContain("2 × Spray");
+  expect(owner?.text).not.toMatch(/flete/i);
+});
+
 it("no hace llamadas sin credenciales", async () => {
-  for (const key of ["RESEND_API_KEY", "EMAIL_FROM", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "CALLMEBOT_PHONE", "CALLMEBOT_APIKEY"]) vi.stubEnv(key, "");
+  for (const key of CHANNEL_KEYS) vi.stubEnv(key, "");
   const fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
   await notifyPaidOrder(order);

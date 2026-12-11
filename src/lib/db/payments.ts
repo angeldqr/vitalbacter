@@ -8,6 +8,8 @@ import type { WompiTransaction } from "../wompi/client";
 import { writeTransaction } from "./transaction";
 import { allocateStock, restoreStock } from "./inventory";
 import type { Order } from "../contracts";
+import { paymentEvent, recordOrderEvent, SYSTEM_ACTOR, WOMPI_ACTOR } from "./order-events";
+import { statusLabels } from "../admin/presentation";
 
 export type PaymentResult = {
   changed: boolean;
@@ -31,11 +33,25 @@ export async function applyPayment(transaction: WompiTransaction, database: type
     const unappliedApproval = transaction.status === "APPROVED" && !order.paidAt
       && !["paid", "shipped", "delivered"].includes(order.status);
     if (!inserted.length && !unappliedApproval) return unchanged;
+    if (inserted.length) await recordOrderEvent(tx, paymentEvent(order.id, transaction));
     const decision = paymentDecision(order, transaction);
     let alert = mergeAlerts(order.alert, decision.alert);
-    if (decision.approve && !await allocateStock(tx, order.id, transaction.id)) alert = mergeAlerts(alert, PAYMENT_ALERTS.stock);
+    let stockShortage = false;
+    if (decision.approve && !await allocateStock(tx, order.id, transaction.id)) {
+      alert = mergeAlerts(alert, PAYMENT_ALERTS.stock);
+      stockShortage = true;
+    }
     if (decision.restore) await restoreStock(tx, order.id, transaction.id);
     if (decision.status === order.status && !decision.alert && !decision.approve) return unchanged;
+    for (const message of [decision.alert, stockShortage ? PAYMENT_ALERTS.stock : null]) {
+      if (message) await recordOrderEvent(tx, { orderId: order.id, type: "alert", detail: message, transactionId: transaction.id, actor: SYSTEM_ACTOR });
+    }
+    if (decision.status !== order.status) {
+      await recordOrderEvent(tx, {
+        orderId: order.id, type: "status", status: decision.status, transactionId: transaction.id, actor: WOMPI_ACTOR,
+        detail: `Estado: ${statusLabels[order.status]} → ${statusLabels[decision.status]}.`,
+      });
+    }
     const [updatedOrder] = await tx.update(orders).set({
       status: decision.status, alert,
       ...(decision.approve ? {

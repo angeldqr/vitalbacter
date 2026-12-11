@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin/session";
-import { formatDate, formatMoney, statusLabels } from "@/lib/admin/presentation";
+import { formatDate, formatMoney, paymentMethodLabel, statusLabels } from "@/lib/admin/presentation";
+import { orderEventsFor } from "@/lib/data/order-history";
+import { OrderContact } from "@/components/admin/order-contact";
+import { OrderHistory } from "@/components/admin/order-history";
 import { db } from "@/lib/db";
 import { orderItems, orders } from "@/lib/db/schema";
 import { entityIdSchema } from "@/lib/admin/schemas";
@@ -9,8 +12,7 @@ import { OrderAlert } from "@/components/admin/order-alert";
 import { PageHeading } from "@/components/admin/page-heading";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { OrderActions } from "@/components/admin/order-actions";
-import { CreditCard, MessageCircle, Package, Truck, UserRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CreditCard, Package, Truck, UserRound } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -20,7 +22,10 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!parsed.success) notFound();
   const [order] = await db.select().from(orders).where(eq(orders.id, parsed.data)).limit(1);
   if (!order) notFound();
-  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
+  const [items, events] = await Promise.all([
+    db.select().from(orderItems).where(eq(orderItems.orderId, order.id)),
+    orderEventsFor(order.id),
+  ]);
   return <>
     <PageHeading title="Detalle del pedido" back={{ href: "/admin", label: "Volver a pedidos" }} action={<StatusBadge status={order.status} />} />
     <div className="-mt-3 mb-6 space-y-1">
@@ -38,9 +43,6 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <Detail label="Celular">{order.phone}</Detail>
             <Detail label="Autorización de datos">{formatDate(order.dataConsentAt)}</Detail>
           </dl>
-          {/^3\d{9}$/.test(order.phone) && <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto"><a href={`https://wa.me/57${order.phone}`} target="_blank" rel="noopener noreferrer">
-            <MessageCircle aria-hidden="true" />Escribir por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
-          </a></Button>}
         </CardContent>
       </Card>
       <Card><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><Truck className="size-5 text-lago" aria-hidden="true" />Envío</h2></CardTitle></CardHeader>
@@ -49,7 +51,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <Detail label="Destino">{order.city}, {order.department}</Detail>
           <Detail label="Guía">{order.trackingNumber || "Sin despachar"}</Detail>
           <Detail label="Notas">{order.notes || "Sin notas"}</Detail>
-        </dl><p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">El flete se paga contra entrega a InterRapidísimo.</p></CardContent>
+        </dl><p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">El cliente paga el envío contra entrega a InterRapidísimo.</p></CardContent>
       </Card>
       <Card className="lg:col-span-2"><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><Package className="size-5 text-lago" aria-hidden="true" />Artículos</h2></CardTitle></CardHeader>
         <CardContent className="px-0">
@@ -63,12 +65,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <CardContent><dl className="space-y-3">
           <Detail label="Estado">{statusLabels[order.status]}</Detail>
           <Detail label="Transacción">{order.wompiTransactionId || "Sin confirmar"}</Detail>
-          <Detail label="Medio de pago">{order.paymentMethod || "Sin confirmar"}</Detail>
+          <Detail label="Medio de pago">{paymentMethodLabel(order.paymentMethod)}</Detail>
           <Detail label="Fecha de pago">{order.paidAt ? formatDate(order.paidAt) : "Sin confirmar"}</Detail>
           <Detail label="Total">{formatMoney(order.totalCop)}</Detail>
         </dl></CardContent>
       </Card>
       <OrderActions id={order.id} status={order.status} trackingNumber={order.trackingNumber} />
+      <OrderContact id={order.id} reference={order.reference} status={order.status} total={formatMoney(order.totalCop)}
+        trackingNumber={order.trackingNumber} firstName={order.firstName} lastName={order.lastName} idNumber={order.idNumber}
+        phone={order.phone} email={order.email} address={order.address} city={order.city} department={order.department} notes={order.notes} />
+      <OrderHistory orderId={order.id} events={events} />
     </div>
   </>;
 }

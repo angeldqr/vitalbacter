@@ -55,7 +55,7 @@ export const orders = sqliteTable(
     address: text("address").notNull(),
     notes: text("notes"),
     subtotalCop: integer("subtotal_cop").notNull(),
-    // El flete se paga contra entrega, así que hoy total = subtotal.
+    // El envío lo paga el cliente contra entrega, así que hoy total = subtotal.
     totalCop: integer("total_cop").notNull(),
     wompiTransactionId: text("wompi_transaction_id"),
     paymentMethod: text("payment_method"),
@@ -80,6 +80,28 @@ export const orderItems = sqliteTable("order_items", {
   unitPriceCop: integer("unit_price_cop").notNull(),
   quantity: integer("quantity").notNull(),
 });
+
+export const ORDER_EVENT_TYPES = ["created", "payment", "status", "alert", "alert_reviewed", "note", "contact"] as const;
+
+// Historial inmutable de cada pedido: pagos, cambios de estado, notas y contactos del dueño.
+export const orderEvents = sqliteTable(
+  "order_events",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    type: text("type", { enum: ORDER_EVENT_TYPES }).notNull(),
+    detail: text("detail").notNull(),
+    status: text("status"),
+    amountCop: integer("amount_cop"),
+    paymentMethod: text("payment_method"),
+    transactionId: text("transaction_id"),
+    actor: text("actor").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("order_events_order_idx").on(t.orderId, t.createdAt)],
+);
 
 export const reviews = sqliteTable("reviews", {
   id: integer("id").primaryKey({ autoIncrement: true }),

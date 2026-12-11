@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin/session";
-import { formatDate, formatMoney, statusLabels } from "@/lib/admin/presentation";
+import { formatDate, formatMoney, paymentMethodLabel, statusLabels } from "@/lib/admin/presentation";
+import { ordersToDispatch } from "@/lib/data/order-history";
+import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { db } from "@/lib/db";
 import { orders, ORDER_STATUSES } from "@/lib/db/schema";
 import type { OrderStatus } from "@/lib/contracts";
 import { OrderAlert } from "@/components/admin/order-alert";
 import { PageHeading } from "@/components/admin/page-heading";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { ChevronLeft, ChevronRight, Filter, ShoppingCart, TriangleAlert } from "lucide-react";
+import { BellRing, ChevronLeft, ChevronRight, Filter, ShoppingCart, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -22,11 +24,34 @@ export default async function OrdersPage({ searchParams }: {
   const query = await searchParams;
   const status = ORDER_STATUSES.includes(query.status as OrderStatus) ? query.status as OrderStatus : undefined;
   const page = Math.min(10000, Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1));
-  const rows = await db.select().from(orders).where(status ? eq(orders.status, status) : undefined)
-    .orderBy(desc(orders.createdAt), desc(orders.id)).limit(51).offset((page - 1) * 50);
+  const [rows, toDispatch] = await Promise.all([
+    db.select().from(orders).where(status ? eq(orders.status, status) : undefined)
+      .orderBy(desc(orders.createdAt), desc(orders.id)).limit(51).offset((page - 1) * 50),
+    ordersToDispatch(),
+  ]);
   const pageLink = (value: number) => `/admin?${new URLSearchParams({ ...(status ? { status } : {}), page: String(value) })}`;
   return <>
     <PageHeading title="Pedidos" description="Consulta pagos, prepara los envíos y revisa las incidencias." />
+    <AutoRefresh pending={toDispatch.length} />
+    {toDispatch.length > 0 && <Card className="mb-6 gap-0 bg-card ring-2 ring-primary" aria-labelledby="por-despachar">
+      <CardHeader className="gap-1 pb-4"><CardTitle><h2 id="por-despachar" className="flex items-center gap-2 text-lg">
+        <BellRing className="size-5 text-marino" aria-hidden="true" />Por despachar ({toDispatch.length})</h2></CardTitle>
+        <CardDescription className="text-foreground/80">Pedidos pagados sin guía. Abre cada uno para contactar al cliente y registrar el envío.</CardDescription>
+      </CardHeader>
+      <CardContent><ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {toDispatch.map((order) => <li key={order.id}>
+          <Link href={`/admin/pedidos/${order.id}`} className="flex h-full flex-col gap-1 rounded-lg border border-border bg-card p-4 hover:border-lago">
+            <span className="flex items-start justify-between gap-3">
+              <span className="font-medium text-foreground">{order.firstName} {order.lastName}</span>
+              <strong className="shrink-0 tabular-nums">{formatMoney(order.totalCop)}</strong>
+            </span>
+            <span className="text-sm text-muted-foreground">{order.city}, {order.department}</span>
+            <span className="text-sm text-muted-foreground">{paymentMethodLabel(order.paymentMethod)} · pagado {order.paidAt ? formatDate(order.paidAt) : ""}</span>
+            {order.alert && <span className="mt-1 flex items-center gap-1.5 text-sm font-medium text-destructive"><TriangleAlert className="size-4" aria-hidden="true" />Requiere revisión</span>}
+          </Link>
+        </li>)}
+      </ul></CardContent>
+    </Card>}
     <form className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
       <Field className="sm:max-w-64"><FieldLabel htmlFor="order-status">Estado del pedido</FieldLabel>
         <Select name="status" defaultValue={status ?? "all"}>

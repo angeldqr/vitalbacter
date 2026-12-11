@@ -16,6 +16,7 @@ import { withWriteLock } from "@/lib/db/write-lock";
 import { writeTransaction } from "@/lib/db/transaction";
 import { restoreStock } from "@/lib/db/inventory";
 import { markOrderAlertReviewed } from "@/lib/db/order-alerts";
+import { recordOrderEvent } from "@/lib/db/order-events";
 
 function failure(error: unknown): AdminResult {
   if (error instanceof z.ZodError) return { ok: false, message: error.issues[0]?.message ?? "Revisa los datos." };
@@ -84,8 +85,10 @@ export async function saveShipment(form: FormData): Promise<AdminResult> {
   } catch (error) { return failure(error); }
 }
 
+const actorOf = (session: Awaited<ReturnType<typeof requireAdmin>>) => session.user.name || session.user.email || "Administración";
+
 export async function changeOrderStatus(form: FormData): Promise<AdminResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const input = z.object({
       id: entityIdSchema, status: z.enum(["shipped", "delivered", "cancelled"]),
@@ -105,6 +108,10 @@ export async function changeOrderStatus(form: FormData): Promise<AdminResult> {
         ...(input.status === "shipped" ? { trackingNumber: input.trackingNumber } : {}),
       }).where(and(eq(orders.id, order.id), eq(orders.status, order.status))).returning();
       if (!updated) throw new DomainError("El pedido cambió. Recarga la página.");
+      const detail = input.status === "shipped" ? `Pedido despachado por InterRapidísimo. Guía: ${input.trackingNumber}.`
+        : input.status === "delivered" ? "Pedido marcado como entregado."
+          : order.status === "paid" ? "Pedido cancelado; se confirmó la devolución del dinero en Wompi." : "Pedido cancelado.";
+      await recordOrderEvent(tx, { orderId: order.id, type: "status", status: input.status, detail, actor: actorOf(session) });
       return updated;
     });
     if (result.status === "shipped") after(() => notifyShippedOrder(result));
@@ -133,11 +140,49 @@ export async function saveSettings(form: FormData): Promise<AdminResult> {
   } catch (error) { return failure(error); }
 }
 
+export async function addOrderNote(form: FormData): Promise<AdminResult> {
+  const session = await requireAdmin();
+  try {
+    const input = z.object({
+      id: entityIdSchema,
+      note: z.string().trim().min(1, "Escribe la nota.").max(2000, "La nota puede tener hasta 2000 caracteres."),
+    }).parse(Object.fromEntries(form));
+    await writeTransaction(async (tx) => {
+      const [order] = await tx.select({ id: orders.id }).from(orders).where(eq(orders.id, input.id)).limit(1);
+      if (!order) throw new DomainError("Pedido no encontrado.");
+      await recordOrderEvent(tx, { orderId: order.id, type: "note", detail: input.note, actor: actorOf(session) });
+    });
+    revalidatePath(`/admin/pedidos/${input.id}`);
+    return { ok: true, message: "Nota guardada en el historial." };
+  } catch (error) { return failure(error); }
+}
+
+const CONTACT_LABELS = { whatsapp: "WhatsApp", call: "llamada", email: "correo" } as const;
+
+/** Deja constancia de que el dueño abrió un canal para contactar al comprador. */
+export async function logOrderContact(id: number, channel: keyof typeof CONTACT_LABELS, topic: string): Promise<AdminResult> {
+  const session = await requireAdmin();
+  try {
+    const input = z.object({
+      id: entityIdSchema, channel: z.enum(["whatsapp", "call", "email"]), topic: z.string().trim().min(1).max(120),
+    }).parse({ id, channel, topic });
+    await writeTransaction(async (tx) => {
+      const [order] = await tx.select({ id: orders.id }).from(orders).where(eq(orders.id, input.id)).limit(1);
+      if (!order) throw new DomainError("Pedido no encontrado.");
+      await recordOrderEvent(tx, {
+        orderId: order.id, type: "contact", detail: `Contacto por ${CONTACT_LABELS[input.channel]}: ${input.topic}.`, actor: actorOf(session),
+      });
+    });
+    revalidatePath(`/admin/pedidos/${input.id}`);
+    return { ok: true, message: "Contacto registrado." };
+  } catch (error) { return failure(error); }
+}
+
 export async function reviewOrderAlert(form: FormData): Promise<AdminResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const input = z.object({ id: entityIdSchema, alert: z.string().min(1).max(4000) }).parse(Object.fromEntries(form));
-    if (!await markOrderAlertReviewed(input.id, input.alert)) throw new DomainError("La alerta cambió. Recarga el pedido antes de revisarla.");
+    if (!await markOrderAlertReviewed(input.id, input.alert, undefined, actorOf(session))) throw new DomainError("La alerta cambió. Recarga el pedido antes de revisarla.");
     revalidatePath("/admin");
     revalidatePath(`/admin/pedidos/${input.id}`);
     return { ok: true, message: "Alerta marcada como revisada." };

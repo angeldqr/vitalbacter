@@ -23,4 +23,9 @@ export async function runPaymentEffects(result: PaymentResult, effects: Effects)
   } catch { console.error("pagos: no se pudo invalidar el catálogo"); }
 }
 
-export const paymentNotifications = { paid: notifyPaidOrder, alert: notifyOrderAlert };
+async function notifyPaidWithItems(order: Parameters<typeof notifyPaidOrder>[0]) {
+  const { orderItemsFor } = await import("../data/order-history");
+  await notifyPaidOrder(order, await orderItemsFor(order.id).catch(() => []));
+}
+
+export const paymentNotifications = { paid: notifyPaidWithItems as typeof notifyPaidOrder, alert: notifyOrderAlert };
