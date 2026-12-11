@@ -38,12 +38,19 @@ NODE_ENV=production node --env-file-if-exists=.env --import ./scripts/validate-e
 
 El módulo de autenticación vuelve a validar el secreto antes de atender sesiones.
 Las llaves pública, privada y secretos de Wompi deben pertenecer al mismo comercio y ambiente.
+El arranque lo comprueba: en producción `WOMPI_ENV` es obligatorio y cada llave debe tener el prefijo de su
+ambiente (`pub_prod_`, `prv_prod_`, `prod_integrity_`, `prod_events_`, o los equivalentes `test`). Si no,
+el contenedor no arranca. Esto impide marcar como pagados pedidos cobrados con llaves de prueba.
 La consulta autenticada es necesaria porque la firma habitual del evento no cubre referencia ni moneda.
 No se acepta reasignar un pago firmado usando esos campos sin verificar.
 
 Canales opcionales:
 
-- Correo: `RESEND_API_KEY`, `EMAIL_FROM` con remitente verificado; `OWNER_EMAIL` para el aviso al dueño.
+- Correo por Gmail (recomendado): `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER` con la cuenta
+  y `SMTP_PASSWORD` con una **contraseña de aplicación** de Google (exige verificación en dos pasos).
+  `EMAIL_FROM` debe ser esa misma cuenta, por ejemplo `"Vital Bacter <cuenta@gmail.com>"`.
+  `OWNER_EMAIL` recibe el aviso con los datos completos del pedido. Si SMTP no está configurado se usa Resend
+  (`RESEND_API_KEY` y remitente verificado).
 - Telegram: `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`. El dueño debe iniciar conversación con su bot.
 - WhatsApp personal del dueño: `CALLMEBOT_PHONE` y `CALLMEBOT_APIKEY`, activados por el dueño en CallMeBot.
 - Contacto público: `NEXT_PUBLIC_WHATSAPP_NUMBER` y `NEXT_PUBLIC_FACEBOOK_URL`, si se desean mostrar.
@@ -118,6 +125,8 @@ con cookies de sesión. Conserva los encabezados de caché y `Vary` de Next; no 
 Reemplaza los encabezados de IP del visitante; no confíes en valores enviados por el cliente.
 Si hay un CDN delante, configura explícitamente sus rangos de confianza en el proxy.
 El límite de checkout cuenta pedidos creados, no errores de validación o stock: 15 por IP en 10 minutos.
+Las direcciones IPv6 se agrupan por bloque /64. Además hay un tope global de 200 pedidos sin pagar
+en 10 minutos, y los pedidos que nunca se pagaron se borran a los 30 días.
 Sin IP válida se registra la incidencia y se aplica un límite global ampliado de 150 pedidos en 10 minutos.
 Los límites de checkout y acceso viven en memoria y se reinician al reiniciar el contenedor.
 
@@ -129,6 +138,28 @@ docker compose -f docker-compose.yml -f docker/compose.proxy.yml up -d --build
 
 Dirige el proxy al servicio `app:3000` dentro de esa red. No hace falta publicar otro puerto.
 Usa siempre los mismos archivos `-f` al administrar ese despliegue.
+
+### VPS actual (Caddy compartido)
+
+En la VPS de producción el proyecto vive en `/opt/vitalbacter`, separado de otros proyectos.
+Los puertos 80 y 443 los atiende el contenedor Caddy de otro proyecto. Para no tocar ese proyecto:
+
+- `/opt/vitalbacter/docker-compose.override.yml` (solo en la VPS) une el servicio a la red externa del Caddy
+  con el alias `vitalbacter`, y fija límites de memoria y procesos. Compose lo carga automáticamente.
+- El Caddyfile compartido tiene un bloque para el dominio que envía a `vitalbacter:3000` y reemplaza
+  `X-Real-IP` por la IP real del visitante (`header_up X-Real-IP {remote_host}`). Es el único encabezado de IP
+  que leen la tienda y el acceso al panel. `www` redirige al dominio sin `www`.
+- Si el otro proyecto reemplaza su Caddyfile al desplegar, hay que volver a añadir ese bloque.
+  Guarda una copia del Caddyfile antes de cada cambio.
+
+Comandos en la VPS, siempre con el mismo nombre de proyecto:
+
+```sh
+cd /opt/vitalbacter
+docker compose -p vitalbacter build
+docker compose -p vitalbacter up -d
+docker compose -p vitalbacter logs --tail=100 app
+```
 
 ## Crear el administrador
 
