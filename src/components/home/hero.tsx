@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 const CONFIANZA = [
   { icono: Smartphone, titulo: "Pago seguro", detalle: "Nequi, Daviplata, PSE o tarjeta, con Wompi." },
-  { icono: Truck, titulo: "Envío por InterRapidísimo", detalle: "A toda Colombia. El flete se paga al recibir." },
+  { icono: Truck, titulo: "Envío por InterRapidísimo", detalle: "A toda Colombia. El envío lo paga el cliente al recibir." },
   { icono: MessageCircle, titulo: "Atención directa", detalle: "Resolvemos sus dudas antes de comprar." },
 ];
 

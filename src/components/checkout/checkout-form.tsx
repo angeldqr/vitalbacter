@@ -147,7 +147,28 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
   const [enviando, setEnviando] = useState(false);
 
   const municipios = divipola.find((d) => d.departamento === v.department)?.municipios ?? [];
-  const set = (campo: keyof typeof INICIAL, valor: string | boolean) => setV((prev) => ({ ...prev, [campo]: valor }));
+
+  // Un campo ya marcado se vuelve a validar mientras se corrige: el rojo se quita en cuanto el dato es válido.
+  function revalidar(campo: keyof typeof INICIAL, valor: string | boolean) {
+    setErrores((prev) => {
+      if (!(campo in prev) || !(campo in checkoutSchema.shape)) return prev;
+      const esquema = checkoutSchema.shape[campo as keyof typeof checkoutSchema.shape];
+      const dato = campo === "phone" ? normalizePhone(String(valor)) : campo === "notes" ? String(valor) || undefined : valor;
+      const resultado = esquema.safeParse(dato);
+      const siguiente = { ...prev };
+      if (resultado.success) delete siguiente[campo as NombreCampo];
+      else siguiente[campo as NombreCampo] = resultado.error.issues[0]?.message ?? prev[campo as NombreCampo];
+      return siguiente;
+    });
+  }
+  const set = (campo: keyof typeof INICIAL, valor: string | boolean) => {
+    setV((prev) => ({ ...prev, [campo]: valor }));
+    revalidar(campo, valor);
+  };
+  const elegirDepartamento = (d: string) => {
+    setV((prev) => ({ ...prev, department: d, city: "" }));
+    revalidar("department", d);
+  };
 
   // Atributos comunes de accesibilidad de cada control.
   const aria = (campo: NombreCampo, ayuda = false) => ({
@@ -205,8 +226,9 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
         window.location.assign(result.checkoutUrl);
         return;
       }
-      setErrorServidor(result.error);
-      if (result.fieldErrors) setErrores(result.fieldErrors);
+      // Con errores por campo basta con marcarlos: el aviso general desaparece al corregirlos.
+      if (result.fieldErrors && Object.keys(result.fieldErrors).length) setErrores(result.fieldErrors);
+      else setErrorServidor(result.error);
     } catch {
       setErrorServidor(
         "No pudimos crear su pedido en este momento. Intente de nuevo en unos minutos o escríbanos por WhatsApp.",
@@ -286,7 +308,7 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
         <FieldSet className="grid gap-5 sm:grid-cols-2">
           <FieldLegend className={legend}>Dirección de entrega</FieldLegend>
           <Campo id="campo-department" label="Departamento" error={errores.department}>
-            <Select value={v.department} onValueChange={(d) => setV((prev) => ({ ...prev, department: d, city: "" }))}>
+            <Select value={v.department} onValueChange={elegirDepartamento}>
               <SelectTrigger {...aria("department")} className={`${control} w-full data-[size=default]:h-12`}>
                 <SelectValue placeholder="Seleccione…" />
               </SelectTrigger>
@@ -361,7 +383,7 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
             <span>Total productos</span>
             <strong className="font-heading tracking-tight text-3xl font-semibold text-marino">{formatCop(total)}</strong>
           </p>
-          <p className="mt-4 rounded-md bg-escarcha p-3 font-semibold">El envío se paga contra entrega a InterRapidísimo.</p>
+          <p className="mt-4 rounded-md bg-escarcha p-3 font-semibold">El valor del envío va por cuenta del cliente y se paga contra entrega a InterRapidísimo.</p>
           <Button type="submit" size="xl" className="mt-6 w-full" disabled={enviando}>
             {enviando ? "Creando su pedido…" : "Ir a pagar"}
           </Button>

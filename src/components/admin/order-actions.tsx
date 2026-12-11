@@ -54,7 +54,7 @@ export function OrderActions(props: Props) {
       <div className={`flex flex-wrap gap-3 ${props.status === "paid" ? "border-t border-border pt-5" : ""}`}>
         {props.status === "shipped" ? <ConfirmChange {...props} target="delivered" /> : <ConfirmChange {...props} target="cancelled" />}
       </div>
-      {props.status === "paid" && <p className="flex items-start gap-2 text-sm text-muted-foreground"><Truck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />El flete se paga contra entrega a InterRapidísimo.</p>}
+      {props.status === "paid" && <p className="flex items-start gap-2 text-sm text-muted-foreground"><Truck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />El cliente paga el envío contra entrega a InterRapidísimo.</p>}
     </CardContent>
   </Card>;
 }

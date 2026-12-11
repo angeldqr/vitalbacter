@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { DatosComerciante } from "@/components/datos-comerciante";
 import { LegalPage } from "@/components/legal-page";
 import { getContacto } from "@/data/contacto";
-import { FACEBOOK_URL, PENDIENTE } from "@/data/site";
+import { COMERCIANTE, FACEBOOK_URL } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -35,7 +35,13 @@ async function Canales() {
             </a>
           </li>
         )}
-        <li>Horario de atención: {PENDIENTE}</li>
+        <li>
+          Correo electrónico: <a href={`mailto:${COMERCIANTE.correo}`}>{COMERCIANTE.correo}</a>
+        </li>
+        <li>
+          Teléfono: <a href={`tel:${COMERCIANTE.telefonoEnlace}`}>{COMERCIANTE.telefono}</a>
+        </li>
+        <li>Horario de atención: {COMERCIANTE.horario}</li>
       </ul>
     </>
   );

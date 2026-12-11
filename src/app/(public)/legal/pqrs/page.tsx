@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LegalPage } from "@/components/legal-page";
 import { getContacto } from "@/data/contacto";
-import { COMERCIANTE, PENDIENTE } from "@/data/site";
+import { COMERCIANTE } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "PQRS: peticiones, quejas, reclamos y sugerencias",
@@ -15,7 +15,15 @@ async function Canales() {
   const wa = (await getContacto()).whatsapp("Hola, quiero presentar una PQRS.");
   return (
     <ul>
-      <li>Correo electrónico: {COMERCIANTE.correo}</li>
+      <li>
+        Correo electrónico: <a href={`mailto:${COMERCIANTE.correo}`}>{COMERCIANTE.correo}</a>
+      </li>
+      <li>
+        Teléfono: <a href={`tel:${COMERCIANTE.telefonoEnlace}`}>{COMERCIANTE.telefono}</a> ({COMERCIANTE.horario.toLowerCase()})
+      </li>
+      <li>
+        Por escrito a {COMERCIANTE.direccion}, {COMERCIANTE.ciudad}.
+      </li>
       {wa && (
         <li>
           WhatsApp:{" "}
@@ -47,7 +55,8 @@ export default function Pqrs() {
       </ul>
       <h2>Tiempos de respuesta</h2>
       <p>
-        Respondemos en un plazo máximo de {PENDIENTE} días hábiles. Para consultas y reclamos sobre datos personales
+        Respondemos en un plazo máximo de 15 días hábiles desde que recibimos su solicitud. La atiende directamente{" "}
+        {COMERCIANTE.nombre}. Para consultas y reclamos sobre datos personales
         se aplican los plazos de la{" "}
         <Link href="/legal/privacidad">política de privacidad y tratamiento de datos</Link>.
       </p>

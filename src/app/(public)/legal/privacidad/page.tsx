@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DatosComerciante } from "@/components/datos-comerciante";
 import { LegalPage } from "@/components/legal-page";
-import { COMERCIANTE, PENDIENTE } from "@/data/site";
+import { COMERCIANTE } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Privacidad y tratamiento de datos personales",
@@ -51,7 +51,15 @@ export default function Privacidad() {
       <ul>
         <li>Wompi, para procesar el pago.</li>
         <li>InterRapidísimo, para entregar el paquete.</li>
-        <li>Proveedores de correo y mensajería que usamos para enviarle avisos del pedido: {PENDIENTE}.</li>
+        <li>
+          Google (Gmail), para enviarle por correo la confirmación del pago y el número de guía. Google puede procesar
+          estos datos en servidores fuera de Colombia, con medidas de seguridad propias.
+        </li>
+        <li>
+          Telegram, solo para avisar al vendedor que entró un pedido nuevo. Ese aviso incluye la referencia, el valor
+          y la ciudad de destino, pero no su nombre ni sus datos de contacto.
+        </li>
+        <li>El proveedor de servidores donde funciona este sitio, que guarda la información de forma segura.</li>
         <li>Autoridades, cuando la ley lo exija.</li>
       </ul>
       <p>No vendemos sus datos personales.</p>
@@ -80,8 +88,11 @@ export default function Privacidad() {
       <h2>Cuánto tiempo guardamos sus datos</h2>
       <p>
         Los conservamos mientras sean necesarios para las finalidades descritas y para cumplir obligaciones legales.
-        Tiempo de conservación: {PENDIENTE}.
       </p>
+      <ul>
+        <li>Pedidos pagados: hasta 5 años desde la compra, para atender garantías, reclamos y obligaciones tributarias.</li>
+        <li>Pedidos que no se pagaron (abandonados, rechazados o con error): los borramos a los 30 días.</li>
+      </ul>
 
       <h2>Almacenamiento en su navegador</h2>
       <p>
@@ -90,7 +101,10 @@ export default function Privacidad() {
       </p>
 
       <h2>Cambios a esta política</h2>
-      <p>Si la modificamos, publicaremos la nueva versión en esta página. Vigencia: {PENDIENTE}.</p>
+      <p>
+        Si la modificamos de forma sustancial, publicaremos la nueva versión en esta página antes de aplicarla. La base
+        de datos de clientes estará vigente mientras la tienda siga en funcionamiento.
+      </p>
     </LegalPage>
   );
 }

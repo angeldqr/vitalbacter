@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
-import { PENDIENTE } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Envíos y devoluciones",
@@ -15,11 +14,18 @@ export default function EnviosYDevoluciones() {
       <h2>Envíos</h2>
       <ul>
         <li>Enviamos a toda Colombia desde Barranquilla, por InterRapidísimo.</li>
-        <li>El flete se paga contra entrega, al recibir el paquete. Su valor depende de la ciudad de destino y lo cobra la transportadora.</li>
+        <li>El valor del envío va por cuenta del cliente. Se paga contra entrega, al recibir el paquete; depende de la ciudad de destino y lo cobra la transportadora.</li>
         <li>Cuando despachamos el pedido le enviamos el número de guía para que lo rastree en InterRapidísimo.</li>
-        <li>Tiempo de despacho: {PENDIENTE}. Tiempo de entrega: {PENDIENTE}, según el destino.</li>
+        <li>Su pedido llega entre 3 y 5 días hábiles después de confirmado el pago, según el destino.</li>
         <li>Revise el paquete al recibirlo. Si llega dañado o incompleto, avísenos de inmediato por <Link href="/legal/pqrs">PQRS</Link>.</li>
       </ul>
+
+      <h2>Su producto llega sellado</h2>
+      <p>
+        Todos los frascos salen de Barranquilla con su sello de seguridad intacto. Al recibir el paquete, revise que el
+        sello no esté roto ni manipulado antes de abrir el producto. Si nota cualquier problema con el sello, no lo use y
+        escríbanos ese mismo día, con una foto, para resolverlo.
+      </p>
 
       <h2>Derecho de retracto</h2>
       <p>
@@ -43,9 +49,8 @@ export default function EnviosYDevoluciones() {
         <li>Contratos de adquisición de bienes de uso personal.</li>
       </ol>
       <p>
-        Aplicación a los productos de Vital Bacter: {PENDIENTE}. Algunas de estas excepciones, como la de bienes de
-        uso personal, pueden alcanzar a este tipo de producto. Este punto debe confirmarse con asesoría legal antes de
-        publicar la política definitiva.
+        Para devolver un producto de Vital Bacter debe enviarlo sellado, sin abrir y en las mismas condiciones en que lo
+        recibió.
       </p>
 
       <h2>Reversión del pago</h2>

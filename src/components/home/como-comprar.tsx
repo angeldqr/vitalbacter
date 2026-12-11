@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/section-heading";
 const PASOS = [
   { icono: MousePointerClick, titulo: "Elija", texto: "Agregue sus productos al carrito y escriba los datos de entrega." },
   { icono: Wallet, titulo: "Pague", texto: "En la pasarela segura de Wompi, con Nequi, Daviplata, PSE o tarjeta." },
-  { icono: Truck, titulo: "Reciba", texto: "Enviamos por InterRapidísimo. El flete se paga al recibir el paquete." },
+  { icono: Truck, titulo: "Reciba", texto: "Enviamos por InterRapidísimo. El envío lo paga el cliente al recibir el paquete." },
 ];
 
 /** Pasos de compra y, debajo, los envíos ya hechos. */
