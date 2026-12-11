@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { integritySignature } from "../domain/wompi";
 import { toCents } from "../domain/cart";
+import { wompiKeyMatches } from "../domain/environment";
 import type { CheckoutInput } from "../contracts";
 
 export const transactionSchema = z.object({
@@ -24,6 +25,11 @@ export function checkoutConfiguration() {
   const integritySecret = process.env.WOMPI_INTEGRITY_SECRET;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!publicKey || !integritySecret || !siteUrl) throw new Error("Los pagos no están configurados.");
+  const environment = wompiEnvironment();
+  if (!wompiKeyMatches("NEXT_PUBLIC_WOMPI_PUBLIC_KEY", publicKey, environment)
+    || !wompiKeyMatches("WOMPI_INTEGRITY_SECRET", integritySecret, environment)) {
+    throw new Error("Las llaves de Wompi no corresponden al ambiente configurado.");
+  }
   const site = new URL(siteUrl);
   if (!["http:", "https:"].includes(site.protocol) || site.username || site.password
     || (wompiEnvironment() === "production" && site.protocol !== "https:")) throw new Error("Revisa la URL del sitio.");

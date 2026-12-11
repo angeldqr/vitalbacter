@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { calculateOrder, toCents } from "./cart";
 import { createReference, referencePattern } from "./reference";
 import { assertAdminTransition, canTransition, paymentTransition } from "./order-state";
-import { integritySignature, verifyEventChecksum, type SignedEvent } from "./wompi";
+import { eventIsFresh, integritySignature, verifyEventChecksum, type SignedEvent } from "./wompi";
 import { checkoutSchema } from "./checkout-schema";
 
 const catalog = [{ id: 1, name: "Producto de ejemplo", priceCop: 25000, stock: 5, active: true }];
@@ -56,6 +56,13 @@ describe("firmas", () => {
     for (const properties of [[], ["transaction.id"], [...event.signature.properties, "transaction.missing"], [...event.signature.properties, "__proto__.x"]]) {
       expect(verifyEventChecksum({ ...event, signature: { properties } }, secret, checksum)).toBe(false);
     }
+  });
+  it("acepta eventos dentro de la ventana de reintentos de Wompi y rechaza repeticiones viejas", () => {
+    const now = 1700000000 * 1000;
+    expect(eventIsFresh(1700000000, now)).toBe(true);
+    expect(eventIsFresh(1700000000 - 25 * 3600, now)).toBe(true);
+    expect(eventIsFresh(1700000000 - 49 * 3600, now)).toBe(false);
+    expect(eventIsFresh(1700000000 + 49 * 3600, now)).toBe(false);
   });
   it("resuelve propiedades dinámicas respetando su orden", () => {
     const properties = [...event.signature.properties, "transaction.currency"];

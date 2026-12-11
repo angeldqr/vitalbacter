@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { after } from "next/server";
 import { revalidateTag } from "next/cache";
-import { verifyEventChecksum } from "@/lib/domain/wompi";
+import { eventIsFresh, verifyEventChecksum } from "@/lib/domain/wompi";
 import { applyPayment, PaymentConflict } from "@/lib/db/payments";
 import { fetchWompiTransaction, transactionSchema, wompiEnvironment } from "@/lib/wompi/client";
 import { paymentNotifications, runPaymentEffects } from "@/lib/notify/payment-effects";
@@ -31,6 +31,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Firma no válida." }, { status: 401 });
   }
   const event = parsed.data;
+  if (!eventIsFresh(event.timestamp)) return Response.json({ error: "Evento vencido." }, { status: 401 });
   if (event.environment !== (wompiEnvironment() === "production" ? "prod" : "test")) {
     return Response.json({ error: "Ambiente no válido." }, { status: 401 });
   }

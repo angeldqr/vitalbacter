@@ -10,7 +10,9 @@ const adapter = drizzleAdapter(db, { provider: "sqlite" });
 
 export const auth = betterAuth({
   database: (options: Parameters<typeof adapter>[0]) => withLockedAdapter(adapter(options)),
-  emailAndPassword: { enabled: true, disableSignUp: true },
+  emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 12 },
+  // Mismo encabezado que usa la tienda; el proxy inverso lo reemplaza siempre por la IP real del visitante.
+  advanced: { ipAddress: { ipAddressHeaders: ["x-real-ip"], ipv6Subnet: 64 } },
   rateLimit: {
     enabled: true,
     storage: "memory",

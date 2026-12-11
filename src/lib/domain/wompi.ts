@@ -22,6 +22,12 @@ function propertyValue(data: unknown, path: string): string | null {
   return typeof value === "string" ? value : null;
 }
 
+/** Wompi reintenta un evento hasta 24 h después; pasado un margen amplio, se trata como una repetición vieja. */
+export const EVENT_MAX_AGE_SECONDS = 48 * 60 * 60;
+export function eventIsFresh(timestamp: number, nowMs = Date.now()): boolean {
+  return Math.abs(nowMs / 1000 - timestamp) <= EVENT_MAX_AGE_SECONDS;
+}
+
 export function verifyEventChecksum(event: SignedEvent, secret: string, headerChecksum?: string | null): boolean {
   const checksum = headerChecksum ?? event.signature.checksum;
   if (!secret || !checksum || !/^[a-f\d]{64}$/i.test(checksum) || !Number.isSafeInteger(event.timestamp)) return false;
