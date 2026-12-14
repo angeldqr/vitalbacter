@@ -1,42 +1,19 @@
-import { Apple, Hand, Info, Pipette, ShowerHead, SprayCan } from "lucide-react";
+import { Info } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PRECAUCIONES, USOS } from "@/data/contenido";
-
-const ICONOS = { garganta: SprayCan, piel: Hand, cabello: ShowerHead, unas: Pipette, frutas: Apple } as const;
+import { PRECAUCIONES } from "@/data/contenido";
 
 export function ModoDeUso() {
   return (
     <section id="modo-de-uso" aria-labelledby="titulo-uso" className="border-y border-border bg-blanco">
       <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-        <SectionHeading id="titulo-uso" intro="Es un producto de uso externo. Elija para qué lo va a usar.">
-          Modo de uso
-        </SectionHeading>
+        <SectionHeading id="titulo-uso">Modo de uso</SectionHeading>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-          <Tabs defaultValue={USOS[0].clave}>
-            <TabsList variant="line" className="h-auto! w-full flex-wrap justify-start gap-1 border-b border-border pb-1">
-              {USOS.map((u) => {
-                const Icono = ICONOS[u.clave];
-                return (
-                  <TabsTrigger
-                    key={u.clave}
-                    value={u.clave}
-                    className="h-11 flex-none px-3 text-base text-marino/70 data-active:text-lago group-data-horizontal/tabs:after:bottom-[-6px] after:bg-lago"
-                  >
-                    <Icono aria-hidden="true" className="size-5" />
-                    {u.pestana}
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
-            {USOS.map((u) => (
-              <TabsContent key={u.clave} value={u.clave} className="pt-6 text-base">
-                <h3 className="text-2xl text-marino">{u.titulo}</h3>
-                <p className="mt-3 max-w-[46ch] text-xl leading-relaxed text-marino">{u.texto}</p>
-              </TabsContent>
-            ))}
-          </Tabs>
+          <p className="max-w-[46ch] text-xl leading-relaxed text-marino">
+            Vital Bacter H₂O es un producto de uso externo. Úselo siguiendo las indicaciones de la etiqueta del envase.
+            Agite antes de usar, evite el contacto con los ojos y no lo ingiera. Si tiene dudas sobre su uso, escríbanos
+            por WhatsApp antes de comprar.
+          </p>
 
           <aside role="note" aria-labelledby="titulo-precauciones" className="self-start border-l-4 border-lago/40 pl-6 text-base">
             <h3 id="titulo-precauciones" className="flex items-center gap-2 text-2xl text-marino">

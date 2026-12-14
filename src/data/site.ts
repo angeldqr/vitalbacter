@@ -25,7 +25,6 @@ export const COMERCIANTE = {
 
 export const NAV_LINKS = [
   { href: "/#productos", label: "Productos" },
-  { href: "/#resenas", label: "Opiniones" },
   { href: "/#modo-de-uso", label: "Modo de uso" },
   { href: "/#que-es", label: "¿Qué es?" },
   { href: "/#preguntas", label: "Preguntas" },

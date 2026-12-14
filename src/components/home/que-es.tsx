@@ -1,20 +1,20 @@
 import Link from "next/link";
-import { BookOpen, FlaskConical, Leaf } from "lucide-react";
+import { FlaskConical, History, Microscope } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
 import { enlace } from "@/components/styles";
 
 const NOTAS = [
   {
-    icono: FlaskConical,
-    titulo: "Antimicrobiana por naturaleza",
+    icono: Microscope,
+    titulo: "Partículas diminutas, en agua",
     texto:
-      "Los iones de plata se adhieren a bacterias y hongos y frenan su actividad. Por eso la plata se usa desde hace siglos para conservar el agua y limpiar heridas.",
+      "Son tan pequeñas que no se ven a simple vista ni se depositan en el fondo. Su concentración se mide en ppm (partes por millón) y puede variar de un producto a otro.",
   },
   {
-    icono: Leaf,
-    titulo: "Confiada por la medicina",
+    icono: History,
+    titulo: "Con historia en la medicina",
     texto:
-      "Hoy está en apósitos para quemaduras y heridas que se usan en hospitales, en recubrimientos de material médico y en filtros para potabilizar agua.",
+      "Antes de los antibióticos, la plata se usaba en el cuidado de heridas. Hoy sigue presente en productos médicos específicos, como apósitos para quemaduras y recubrimientos de dispositivos. Son productos distintos de este spray.",
   },
 ];
 
@@ -42,15 +42,16 @@ export function QueEs() {
         ))}
         <div className="md:pl-8">
           <h3 className="flex items-center gap-2 text-xl text-marino">
-            <BookOpen aria-hidden="true" className="size-5 shrink-0 text-lago" />
-            Iónica y coloidal
+            <FlaskConical aria-hidden="true" className="size-5 shrink-0 text-lago" />
+            Qué dice la ciencia
           </h3>
           <p className="mt-3 text-acero">
-            Vital Bacter combina partículas de plata con plata disuelta en forma de iones; por eso es «agua iónicamente
-            fortalecida».
+            En laboratorio, las partículas de plata han mostrado actividad frente a bacterias. En personas, la evidencia de
+            beneficios es limitada. Por eso Vital Bacter H₂O es de uso externo, no se ingiere y no sustituye la atención
+            médica.
           </p>
           <Link href="/plata-coloidal" className={`${enlace} mt-4 inline-block`}>
-            Por qué funciona la plata
+            Fuentes y estudios
           </Link>
         </div>
       </div>

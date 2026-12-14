@@ -20,24 +20,21 @@ export function Hero() {
           <p className="mt-6 max-w-[24ch] font-heading text-2xl leading-snug font-medium tracking-tight text-marino sm:text-[1.875rem]">
             Agua iónicamente fortalecida con plata coloidal.
           </p>
-          <p className="mt-4 max-w-[44ch] text-acero">
-            La acción antimicrobiana de la plata en un spray para el cuidado diario de su piel, cabello, uñas y garganta.
-            Hecha en Barranquilla.
+          <p className="mt-4 max-w-[48ch] text-acero">
+            Vital Bacter H₂O es una solución acuosa de plata coloidal, de uso externo, pensada para acompañar tu rutina
+            diaria de cuidado personal. Su presentación en spray permite aplicarla de forma práctica sobre la piel, el
+            cabello y las uñas.
+          </p>
+          <p className="mt-3 max-w-[48ch] text-acero">
+            Elaborada en Barranquilla y enviada a toda Colombia. Lee siempre el modo de uso antes de aplicarla. No
+            sustituye la consulta con un profesional de la salud. Si tienes dudas, escríbenos antes de comprar.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="xl">
               <a href="#productos">Ver productos</a>
             </Button>
-            <Button asChild size="xl" variant="outline" className="bg-blanco/70">
-              <a href="#resenas">Leer opiniones</a>
-            </Button>
           </div>
-
-          <blockquote className="mt-10 max-w-[38ch] border-l-2 border-lago/40 pl-4 text-marino">
-            «Noté un buen resultado en pocos días de uso.»
-            <footer className="mt-1 text-base text-acero">Orlando O., cliente</footer>
-          </blockquote>
 
           <ul className="mt-10 grid gap-5 border-t border-border pt-8 sm:grid-cols-3 sm:gap-6">
             {CONFIANZA.map(({ icono: Icono, titulo, detalle }) => (
