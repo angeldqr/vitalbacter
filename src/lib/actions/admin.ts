@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/admin/session";
 import { entityIdSchema, productSchema, reviewSchema, shipmentSchema } from "@/lib/admin/schemas";
 import type { AdminResult } from "@/lib/admin/presentation";
 import { db } from "@/lib/db";
-import { orders, products, reviews, settings, shipmentProofs } from "@/lib/db/schema";
+import { orders, orderItems, products, reviews, settings, shipmentProofs } from "@/lib/db/schema";
 import { assertAdminTransition } from "@/lib/domain/order-state";
 import { DomainError } from "@/lib/domain/errors";
 import { after } from "next/server";
@@ -46,6 +46,24 @@ export async function saveProduct(form: FormData): Promise<AdminResult> {
     updateTag("products");
     revalidatePath("/admin/productos");
     return { ok: true, message: "Producto guardado.", destination: "/admin/productos" };
+  } catch (error) { return failure(error); }
+}
+
+/** Borra un producto del catálogo. Los pedidos anteriores conservan nombre y precio. */
+export async function deleteProduct(form: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  try {
+    const id = entityIdSchema.parse(form.get("id"));
+    await withWriteLock(async () => {
+      const [product] = await db.select({ id: products.id }).from(products).where(eq(products.id, id)).limit(1);
+      if (!product) throw new DomainError("El producto ya no existe.");
+      // La conexión no activa las claves foráneas de SQLite: se desvinculan los ítems antes de borrar.
+      await db.update(orderItems).set({ productId: null }).where(eq(orderItems.productId, id));
+      await db.delete(products).where(eq(products.id, id));
+    });
+    updateTag("products");
+    revalidatePath("/admin/productos");
+    return { ok: true, message: "Producto eliminado.", destination: "/admin/productos" };
   } catch (error) { return failure(error); }
 }
 
@@ -109,7 +127,7 @@ export async function changeOrderStatus(form: FormData): Promise<AdminResult> {
       }).where(and(eq(orders.id, order.id), eq(orders.status, order.status))).returning();
       if (!updated) throw new DomainError("El pedido cambió. Recarga la página.");
       const detail = input.status === "shipped"
-        ? `Pedido enviado por InterRapidísimo.${input.trackingNumber ? ` Guía: ${input.trackingNumber}.` : " Sin número de guía."}`
+        ? `Pedido enviado.${input.trackingNumber ? ` Guía: ${input.trackingNumber}.` : " Sin número de guía."}`
         : input.status === "delivered" ? "Pedido marcado como entregado."
           : order.status === "paid" ? "Pedido cancelado; se confirmó la devolución del dinero en Wompi." : "Pedido cancelado.";
       await recordOrderEvent(tx, { orderId: order.id, type: "status", status: input.status, detail, actor: actorOf(session) });
