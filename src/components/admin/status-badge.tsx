@@ -1,4 +1,4 @@
-import { Ban, Check, CircleAlert, CircleX, Clock3, PackageCheck, Truck, X } from "lucide-react";
+import { Ban, Check, CircleAlert, CircleX, Clock3, PackageCheck, TimerOff, Truck, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { statusLabels } from "@/lib/admin/presentation";
 import type { OrderStatus } from "@/lib/contracts";
@@ -11,6 +11,7 @@ const states = {
   voided: { color: "bg-[#fff0e4] text-[#85400f] border-[#e5c4a8]", icon: Ban },
   shipped: { color: "bg-[#e8f2fc] text-[#174f82] border-[#b3cde5]", icon: Truck },
   delivered: { color: "bg-[#e4f4f1] text-[#155f57] border-[#acd4cd]", icon: PackageCheck },
+  expired: { color: "bg-[#f1f3f5] text-[#3f4a55] border-[#cfd6dd]", icon: TimerOff },
   cancelled: { color: "bg-[#edf0f3] text-[#455463] border-[#c7d0d8]", icon: X },
 } satisfies Record<OrderStatus, { color: string; icon: typeof Check }>;
 

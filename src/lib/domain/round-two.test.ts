@@ -5,8 +5,12 @@ import { validateProductionAuth } from "./environment";
 import { backupNamesToRemove } from "./backups";
 
 describe("reglas de aprobación y anulación", () => {
-  it.each(["pending", "declined", "error", "voided", "cancelled"] as const)("acepta el dinero recibido desde %s", (status) => {
+  it.each(["pending", "declined", "error", "voided", "expired", "cancelled"] as const)("acepta el dinero recibido desde %s", (status) => {
     expect(paymentDecision({ status, wompiTransactionId: "rechazo" }, { id: "aprobado", status: "APPROVED" }).approve).toBe(true);
+  });
+  it("avisa cuando el pago llega después del cierre por tiempo", () => {
+    expect(paymentDecision({ status: "expired", wompiTransactionId: null }, { id: "tarde", status: "APPROVED" }))
+      .toEqual({ status: "paid", approve: true, restore: false, alert: PAYMENT_ALERTS.expired });
   });
   it("avisa del cobro duplicado sin crear otra transición a pagado", () => {
     expect(paymentDecision({ status: "paid", wompiTransactionId: "primero" }, { id: "segundo", status: "APPROVED" }))

@@ -2,7 +2,7 @@ import type { OrderStatus } from "@/lib/contracts";
 
 export const statusLabels: Record<OrderStatus, string> = {
   pending: "Pendiente de pago", paid: "Pagado", declined: "Rechazado", error: "Error de pago",
-  voided: "Pago anulado", shipped: "Enviado", delivered: "Entregado", cancelled: "Cancelado",
+  voided: "Pago anulado", shipped: "Enviado", delivered: "Entregado", expired: "Pago no completado", cancelled: "Cancelado",
 };
 export const formatMoney = (value: number) => new Intl.NumberFormat("es-CO", {
   style: "currency", currency: "COP", maximumFractionDigits: 0,

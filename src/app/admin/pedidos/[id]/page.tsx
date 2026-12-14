@@ -51,7 +51,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <Detail label="Destino">{order.city}, {order.department}</Detail>
           <Detail label="Guía">{order.trackingNumber || "Sin despachar"}</Detail>
           <Detail label="Notas">{order.notes || "Sin notas"}</Detail>
-        </dl><p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">El cliente paga el envío contra entrega a InterRapidísimo.</p></CardContent>
+        </dl><p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">El cliente paga el envío contra entrega al recibir el paquete.</p></CardContent>
       </Card>
       <Card className="lg:col-span-2"><CardHeader><CardTitle><h2 className="flex items-center gap-2 text-xl"><Package className="size-5 text-lago" aria-hidden="true" />Artículos</h2></CardTitle></CardHeader>
         <CardContent className="px-0">

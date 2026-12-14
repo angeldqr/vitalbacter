@@ -36,6 +36,8 @@ export const ORDER_STATUSES = [
   "voided",
   "shipped",
   "delivered",
+  // El cliente no completó el pago dentro de los 10 minutos.
+  "expired",
   "cancelled",
 ] as const;
 

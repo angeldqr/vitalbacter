@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { titulo } from "@/components/styles";
 import Link from "next/link";
-import { CircleCheck, CircleX, Clock, PackageCheck, Truck, type LucideIcon } from "lucide-react";
+import { CircleCheck, CircleX, Clock, PackageCheck, TimerOff, Truck, type LucideIcon } from "lucide-react";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -13,10 +13,11 @@ import { formatCop } from "@/data/format";
 import { getContacto } from "@/data/contacto";
 import type { OrderStatus, PublicOrderStatus } from "@/lib/contracts";
 import { getOrderStatus } from "@/lib/data/orders";
+import { expireUnpaidOrders } from "@/lib/db/order-expiry";
 
 export const metadata: Metadata = { title: "Estado de su pedido", robots: { index: false } };
 
-type Resultado = "pagado" | "enviado" | "entregado" | "pendiente" | "rechazado" | "cancelado";
+type Resultado = "pagado" | "enviado" | "entregado" | "pendiente" | "rechazado" | "vencido" | "cancelado";
 
 const RESULTADO: Record<OrderStatus, Resultado> = {
   paid: "pagado",
@@ -26,6 +27,7 @@ const RESULTADO: Record<OrderStatus, Resultado> = {
   declined: "rechazado",
   error: "rechazado",
   voided: "rechazado",
+  expired: "vencido",
   cancelled: "cancelado",
 };
 
@@ -33,14 +35,14 @@ const TEXTOS: Record<Resultado, { titulo: string; cuerpo: string; icono: LucideI
   pagado: {
     titulo: "Pago aprobado",
     cuerpo:
-      "Recibimos su pago. Pronto despacharemos su pedido y le avisaremos por correo con el número de guía de InterRapidísimo. El envío se paga al recibir el paquete.",
+      "Recibimos su pago. Pronto despacharemos su pedido y le avisaremos por correo con el número de guía. El envío se paga al recibir el paquete.",
     icono: CircleCheck,
     tono: "border-lago [&_svg]:text-lago",
   },
   enviado: {
     titulo: "Pedido despachado",
     cuerpo:
-      "Su pedido va en camino con InterRapidísimo. Revise su correo: allí le enviamos el número de guía para rastrearlo. El envío se paga al recibir el paquete.",
+      "Su pedido va en camino. Revise su correo: allí le enviamos el número de guía para rastrearlo. El envío se paga al recibir el paquete.",
     icono: Truck,
     tono: "border-lago [&_svg]:text-lago",
   },
@@ -63,6 +65,13 @@ const TEXTOS: Record<Resultado, { titulo: string; cuerpo: string; icono: LucideI
     cuerpo:
       "Puede intentarlo de nuevo con el mismo medio de pago u otro diferente. Si ve un débito en su cuenta, escríbanos con su número de pedido y lo revisamos.",
     icono: CircleX,
+    tono: "border-alerta [&_svg]:text-alerta",
+  },
+  vencido: {
+    titulo: "El pedido se cerró por falta de pago",
+    cuerpo:
+      "El pago debía completarse en los 10 minutos siguientes a la compra y no se registró. Si ya pagó, escríbanos con su número de referencia y lo revisamos; también puede hacer el pedido de nuevo.",
+    icono: TimerOff,
     tono: "border-alerta [&_svg]:text-alerta",
   },
   cancelado: {
@@ -89,6 +98,9 @@ async function Estado({ params, searchParams }: { params: PageProps<"/pedido/[re
   const id = typeof sp.id === "string" ? sp.id : undefined;
 
   await connection(); // fuera del try: no debe tragarse la señal de Next en el prerender
+
+  // Si el pedido venció mientras el proceso estaba detenido, se cierra antes de mostrarlo.
+  await expireUnpaidOrders();
 
   let pedido: PublicOrderStatus | null = null;
   let fallo = false;
@@ -164,7 +176,7 @@ async function Estado({ params, searchParams }: { params: PageProps<"/pedido/[re
       </Card>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        {resultado === "rechazado" && (
+        {(resultado === "rechazado" || resultado === "vencido") && (
           <Button asChild size="xl">
             <Link href="/carrito">Intentar de nuevo</Link>
           </Button>

@@ -13,6 +13,7 @@ import { markOrderAlertReviewed } from "./order-alerts";
 import { writeTransaction } from "./transaction";
 import { restoreStock } from "./inventory";
 import { purgeUnpaidOrders, UNPAID_RETENTION_MS } from "./checkout";
+import { expireUnpaidOrders, PENDING_PAYMENT_MS } from "./order-expiry";
 
 let client: Client;
 let database: typeof db;
@@ -252,5 +253,35 @@ describe("historial del pedido", () => {
     expect(remaining.map((order) => order.id)).toEqual([2]);
     expect(await database.select().from(schema.orderItems)).toHaveLength(0);
     expect(await history()).toHaveLength(0);
+  });
+});
+
+describe("cierre automático por falta de pago", () => {
+  it("cierra los pendientes vencidos y deja intactos los recientes", async () => {
+    const old = new Date(Date.now() - PENDING_PAYMENT_MS - 1000);
+    await database.update(schema.orders).set({ createdAt: old }).where(eq(schema.orders.id, 1));
+    expect(await expireUnpaidOrders(Date.now(), database)).toBe(1);
+    const [order] = await database.select().from(schema.orders);
+    expect(order.status).toBe("expired");
+    const events = await database.select().from(schema.orderEvents).orderBy(schema.orderEvents.id);
+    expect(events.some((event) => event.type === "status" && event.status === "expired")).toBe(true);
+    expect(await expireUnpaidOrders(Date.now(), database)).toBe(0);
+  });
+
+  it("no cierra un pedido que todavía está dentro de los 10 minutos", async () => {
+    await database.update(schema.orders).set({ createdAt: new Date() }).where(eq(schema.orders.id, 1));
+    expect(await expireUnpaidOrders(Date.now(), database)).toBe(0);
+    const [order] = await database.select().from(schema.orders);
+    expect(order.status).toBe("pending");
+  });
+
+  it("si el pago llega después del cierre, el pedido queda pagado con alerta", async () => {
+    await database.update(schema.orders).set({ status: "expired" }).where(eq(schema.orders.id, 1));
+    const result = await applyPayment(transaction, database);
+    expect(result.paidOrder?.status).toBe("paid");
+    expect(result.ownerNotice?.message).toBe(PAYMENT_ALERTS.expired);
+    const [order] = await database.select().from(schema.orders);
+    expect(order.alert).toBe(PAYMENT_ALERTS.expired);
+    expect(order.paidAt).toBeInstanceOf(Date);
   });
 });

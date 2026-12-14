@@ -61,13 +61,14 @@ function Progress({ status }: { status: OrderStatus }) {
 }
 
 export function OrderActions(props: Props) {
-  if (!["pending", "paid", "shipped", "delivered"].includes(props.status)) return null;
+  if (!["pending", "paid", "shipped", "delivered", "expired"].includes(props.status)) return null;
   const description = {
-    pending: "Esperando el pago del cliente en Wompi. Cuando pague, aparecerá el botón «Pedido enviado».",
+    pending: "Esperando el pago del cliente en Wompi. Si no paga en 10 minutos, el pedido se cierra solo.",
     paid: "El cliente ya pagó. Despacha el paquete y pulsa «Pedido enviado».",
     shipped: "El pedido va en camino. Cuando el cliente lo reciba, pulsa «Pedido entregado».",
     delivered: "El pedido fue entregado. No hay más pasos.",
-  }[props.status as "pending" | "paid" | "shipped" | "delivered"];
+    expired: "El cliente no completó el pago en los 10 minutos siguientes. Si recibiste el pago por otro medio, revísalo en Wompi antes de contactarlo.",
+  }[props.status as "pending" | "paid" | "shipped" | "delivered" | "expired"];
   return <Card>
     <CardHeader><CardTitle><h2 className="text-xl">Gestionar pedido</h2></CardTitle>
       <CardDescription>{description}</CardDescription></CardHeader>
@@ -76,13 +77,13 @@ export function OrderActions(props: Props) {
       {props.status === "paid" && <ActionForm action={changeOrderStatus} label="Pedido enviado" className="border-t border-border pt-5">
         <input type="hidden" name="id" value={props.id} /><input type="hidden" name="status" value="shipped" />
         <TextField name="trackingNumber" label="Número de guía (opcional)" maxLength={100} pattern="[a-zA-Z0-9 -]*" defaultValue={props.trackingNumber ?? ""}
-          description="Guía de InterRapidísimo. Si la escribes, se envía al cliente por correo." />
+          description="Número de guía del envío. Si lo escribes, se envía al cliente por correo." />
       </ActionForm>}
       {props.status === "shipped" && <div className="border-t border-border pt-5"><ConfirmChange {...props} target="delivered" /></div>}
       {["pending", "paid"].includes(props.status) && <div className="flex flex-wrap gap-3 border-t border-border pt-5">
         <ConfirmChange {...props} target="cancelled" />
       </div>}
-      {["paid", "shipped"].includes(props.status) && <p className="flex items-start gap-2 text-sm text-muted-foreground"><Truck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />El cliente paga el envío contra entrega a InterRapidísimo.</p>}
+      {["paid", "shipped"].includes(props.status) && <p className="flex items-start gap-2 text-sm text-muted-foreground"><Truck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />El cliente paga el envío contra entrega.</p>}
     </CardContent>
   </Card>;
 }

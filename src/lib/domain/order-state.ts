@@ -1,16 +1,17 @@
 import { DomainError } from "./errors";
 
-export type OrderState = "pending" | "paid" | "declined" | "error" | "voided" | "shipped" | "delivered" | "cancelled";
+export type OrderState = "pending" | "paid" | "declined" | "error" | "voided" | "shipped" | "delivered" | "expired" | "cancelled";
 export type PaymentState = "PENDING" | "APPROVED" | "DECLINED" | "ERROR" | "VOIDED";
 
 const transitions: Record<OrderState, readonly OrderState[]> = {
-  pending: ["paid", "declined", "error", "voided", "cancelled"],
+  pending: ["paid", "declined", "error", "voided", "expired", "cancelled"],
   paid: ["shipped", "cancelled", "voided"],
   shipped: ["delivered"],
   delivered: [],
   declined: ["paid"],
   error: ["paid"],
   voided: ["paid"],
+  expired: ["paid"],
   cancelled: ["paid"],
 };
 
@@ -34,6 +35,7 @@ export function paymentTransition(from: OrderState, status: PaymentState): Order
 
 export const PAYMENT_ALERTS = {
   cancelled: "Pago recibido después de cancelar el pedido",
+  expired: "Pago recibido después del cierre por falta de pago",
   stock: "Stock insuficiente: revisar existencias o devolver el pago",
   duplicate: "Pago duplicado: revisar devolución en Wompi",
   voided: "Pago anulado: revisar el pedido en Wompi",
@@ -60,6 +62,7 @@ export function paymentDecision(order: { status: OrderState; wompiTransactionId:
       alert: order.status === "paid" ? PAYMENT_ALERTS.voided : PAYMENT_ALERTS.shippedVoid };
   }
   const status = paymentTransition(order.status, payment.status);
+  const lateApproval = payment.status === "APPROVED" && (order.status === "cancelled" || order.status === "expired");
   return { status, approve: status === "paid" && order.status !== "paid", restore: false,
-    alert: payment.status === "APPROVED" && order.status === "cancelled" ? PAYMENT_ALERTS.cancelled : null };
+    alert: lateApproval ? (order.status === "cancelled" ? PAYMENT_ALERTS.cancelled : PAYMENT_ALERTS.expired) : null };
 }

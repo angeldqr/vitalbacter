@@ -3,6 +3,7 @@ import { count, desc, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin/session";
 import { formatDate, formatMoney, paymentMethodLabel, statusLabels } from "@/lib/admin/presentation";
 import { ordersToDispatch } from "@/lib/data/order-history";
+import { expireUnpaidOrders } from "@/lib/db/order-expiry";
 import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { db } from "@/lib/db";
 import { orders, ORDER_STATUSES } from "@/lib/db/schema";
@@ -19,6 +20,8 @@ export default async function OrdersPage({ searchParams }: {
   searchParams: Promise<{ status?: string; page?: string }>;
 }) {
   await requireAdmin();
+  // Cierra los pedidos vencidos antes de mostrarlos, aunque el proceso se haya reiniciado.
+  await expireUnpaidOrders();
   const query = await searchParams;
   const status = ORDER_STATUSES.includes(query.status as OrderStatus) ? query.status as OrderStatus : undefined;
   const page = Math.min(10000, Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1));
@@ -34,7 +37,7 @@ export default async function OrdersPage({ searchParams }: {
   const tabs: { value?: OrderStatus; label: string; total: number }[] = [
     { label: "Todos", total: all },
     ...(["pending", "paid", "shipped", "delivered"] as const).map((value) => ({ value, label: statusLabels[value], total: countOf(value) })),
-    ...(["declined", "error", "voided", "cancelled"] as const).filter((value) => countOf(value) > 0)
+    ...(["declined", "error", "voided", "expired", "cancelled"] as const).filter((value) => countOf(value) > 0)
       .map((value) => ({ value, label: statusLabels[value], total: countOf(value) })),
   ];
   const pageLink = (value: number) => `/admin?${new URLSearchParams({ ...(status ? { status } : {}), page: String(value) })}`;

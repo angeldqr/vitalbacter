@@ -20,7 +20,7 @@ export async function purgeUnpaidOrders(tx: WriteTransaction, now = Date.now()):
   const cutoff = new Date(now - UNPAID_RETENTION_MS);
   const stale = await tx.select({ id: orders.id }).from(orders).where(and(
     lt(orders.createdAt, cutoff), isNull(orders.paidAt),
-    inArray(orders.status, ["pending", "declined", "error", "voided", "cancelled"]),
+    inArray(orders.status, ["pending", "declined", "error", "voided", "expired", "cancelled"]),
   )).limit(500);
   if (!stale.length) return 0;
   const ids = stale.map((order) => order.id);
