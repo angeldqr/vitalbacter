@@ -20,20 +20,21 @@ function smtpTransport(): Transporter | null {
   return transport.value;
 }
 
-/** Envía un correo de texto plano por SMTP (p. ej. Gmail) o, si no está configurado, por Resend. */
+/** Envía un correo de texto plano por Resend o, si no está configurado, por SMTP. */
 export async function sendEmail(to: string, subject: string, text: string, idempotencyKey: string) {
   const from = process.env.EMAIL_FROM;
   if (!from || !to) return;
   const replyTo = process.env.OWNER_EMAIL || undefined;
+  const key = process.env.RESEND_API_KEY;
+  if (key) {
+    const result = await new Resend(key).emails.send({ from, to, subject, text, replyTo }, {
+      idempotencyKey, signal: AbortSignal.timeout(5000),
+    });
+    if (result.error) throw new Error("No se pudo enviar el correo.");
+    return;
+  }
   const smtp = smtpTransport();
   if (smtp) {
     await smtp.sendMail({ from, to, subject, text, replyTo, headers: { "X-Entity-Ref-ID": idempotencyKey } });
-    return;
   }
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return;
-  const result = await new Resend(key).emails.send({ from, to, subject, text, replyTo }, {
-    idempotencyKey, signal: AbortSignal.timeout(5000),
-  });
-  if (result.error) throw new Error("No se pudo enviar el correo.");
 }

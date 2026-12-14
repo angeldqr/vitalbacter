@@ -47,11 +47,11 @@ No se acepta reasignar un pago firmado usando esos campos sin verificar.
 
 Canales opcionales:
 
-- Correo por Gmail (recomendado): `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER` con la cuenta
-  y `SMTP_PASSWORD` con una **contraseña de aplicación** de Google (exige verificación en dos pasos).
-  `EMAIL_FROM` debe ser esa misma cuenta, por ejemplo `"Vital Bacter <cuenta@gmail.com>"`.
-  `OWNER_EMAIL` recibe el aviso con los datos completos del pedido. Si SMTP no está configurado se usa Resend
-  (`RESEND_API_KEY` y remitente verificado).
+- Correo por Resend (recomendado): verifica el dominio en Resend, define `RESEND_API_KEY` y usa en
+  `EMAIL_FROM` un remitente de ese dominio, por ejemplo `"Vital Bacter <pedidos@tudominio.com>"`.
+  `OWNER_EMAIL` recibe el aviso con los datos completos del pedido.
+- Alternativa por SMTP: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASSWORD` (Gmail exige una
+  **contraseña de aplicación** y verificación en dos pasos). Solo se usa si no hay `RESEND_API_KEY`.
 - Telegram: `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`. El dueño debe iniciar conversación con su bot.
 - WhatsApp personal del dueño: `CALLMEBOT_PHONE` y `CALLMEBOT_APIKEY`, activados por el dueño en CallMeBot.
 - Contacto público: `NEXT_PUBLIC_WHATSAPP_NUMBER` y `NEXT_PUBLIC_FACEBOOK_URL`, si se desean mostrar.

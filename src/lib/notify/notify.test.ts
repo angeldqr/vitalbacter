@@ -30,6 +30,19 @@ it("usa SMTP (Gmail) cuando está configurado y manda al dueño los datos para d
   expect(owner?.text).not.toMatch(/flete/i);
 });
 
+it("usa Resend cuando hay clave, aunque SMTP también esté configurado", async () => {
+  for (const key of CHANNEL_KEYS) vi.stubEnv(key, "");
+  vi.stubEnv("RESEND_API_KEY", "credencial-de-prueba");
+  vi.stubEnv("SMTP_HOST", "smtp.ejemplo.com");
+  vi.stubEnv("SMTP_USER", "ejemplo@correo.com");
+  vi.stubEnv("SMTP_PASSWORD", "clave-de-aplicacion");
+  vi.stubEnv("EMAIL_FROM", "Vital Bacter <pedidos@ejemplo.com>");
+  vi.stubEnv("OWNER_EMAIL", "ejemplo+dueno@correo.com");
+  await notifyOrderAlert(order, "Revisión de prueba", "transaccion-1");
+  expect(sendMail).not.toHaveBeenCalled();
+  expect(send).toHaveBeenCalledWith(expect.objectContaining({ from: "Vital Bacter <pedidos@ejemplo.com>" }), expect.anything());
+});
+
 it("no hace llamadas sin credenciales", async () => {
   for (const key of CHANNEL_KEYS) vi.stubEnv(key, "");
   const fetcher = vi.fn();
