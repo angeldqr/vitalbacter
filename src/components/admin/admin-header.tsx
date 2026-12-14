@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, Package, Settings, ShoppingCart, Truck, MessageSquareQuote, Store, X } from "lucide-react";
+import { Menu, Package, Settings, ShoppingCart, Truck, MessageSquareQuote, Store, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { LogoutButton } from "./logout-button";
@@ -15,6 +15,7 @@ const navigation = [
   { href: "/admin/resenas", label: "Reseñas", icon: MessageSquareQuote },
   { href: "/admin/envios", label: "Envíos", icon: Truck },
   { href: "/admin/ajustes", label: "Ajustes", icon: Settings },
+  { href: "/admin/cuenta", label: "Mi cuenta", icon: UserRound },
 ];
 
 export function AdminBrand() {
