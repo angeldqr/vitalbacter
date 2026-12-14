@@ -98,17 +98,18 @@ export async function changeOrderStatus(form: FormData): Promise<AdminResult> {
     const result = await writeTransaction(async (tx) => {
       const [order] = await tx.select().from(orders).where(eq(orders.id, input.id)).limit(1);
       if (!order) throw new DomainError("Pedido no encontrado.");
-      assertAdminTransition(order.status, input.status, input.trackingNumber);
+      assertAdminTransition(order.status, input.status);
       if (order.status === "paid" && input.status === "cancelled") {
         if (!input.refundConfirmed) throw new DomainError("Confirma primero la devolución del dinero en Wompi.");
         if (order.wompiTransactionId) await restoreStock(tx, order.id, order.wompiTransactionId);
       }
       const [updated] = await tx.update(orders).set({
         status: input.status,
-        ...(input.status === "shipped" ? { trackingNumber: input.trackingNumber } : {}),
+        ...(input.status === "shipped" ? { trackingNumber: input.trackingNumber || null } : {}),
       }).where(and(eq(orders.id, order.id), eq(orders.status, order.status))).returning();
       if (!updated) throw new DomainError("El pedido cambió. Recarga la página.");
-      const detail = input.status === "shipped" ? `Pedido despachado por InterRapidísimo. Guía: ${input.trackingNumber}.`
+      const detail = input.status === "shipped"
+        ? `Pedido enviado por InterRapidísimo.${input.trackingNumber ? ` Guía: ${input.trackingNumber}.` : " Sin número de guía."}`
         : input.status === "delivered" ? "Pedido marcado como entregado."
           : order.status === "paid" ? "Pedido cancelado; se confirmó la devolución del dinero en Wompi." : "Pedido cancelado.";
       await recordOrderEvent(tx, { orderId: order.id, type: "status", status: input.status, detail, actor: actorOf(session) });

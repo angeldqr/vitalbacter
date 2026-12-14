@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin/session";
 import { formatDate, formatMoney, paymentMethodLabel, statusLabels } from "@/lib/admin/presentation";
 import { ordersToDispatch } from "@/lib/data/order-history";
@@ -10,11 +10,9 @@ import type { OrderStatus } from "@/lib/contracts";
 import { OrderAlert } from "@/components/admin/order-alert";
 import { PageHeading } from "@/components/admin/page-heading";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { BellRing, ChevronLeft, ChevronRight, Filter, ShoppingCart, TriangleAlert } from "lucide-react";
+import { BellRing, ChevronLeft, ChevronRight, ShoppingCart, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default async function OrdersPage({ searchParams }: {
@@ -24,11 +22,21 @@ export default async function OrdersPage({ searchParams }: {
   const query = await searchParams;
   const status = ORDER_STATUSES.includes(query.status as OrderStatus) ? query.status as OrderStatus : undefined;
   const page = Math.min(10000, Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1));
-  const [rows, toDispatch] = await Promise.all([
+  const [rows, toDispatch, counts] = await Promise.all([
     db.select().from(orders).where(status ? eq(orders.status, status) : undefined)
       .orderBy(desc(orders.createdAt), desc(orders.id)).limit(51).offset((page - 1) * 50),
     ordersToDispatch(),
+    db.select({ status: orders.status, total: count() }).from(orders).groupBy(orders.status),
   ]);
+  const countOf = (value: OrderStatus) => counts.find((row) => row.status === value)?.total ?? 0;
+  const all = counts.reduce((sum, row) => sum + row.total, 0);
+  // Flujo principal primero; los estados de pago fallido o cancelado solo aparecen si hay pedidos.
+  const tabs: { value?: OrderStatus; label: string; total: number }[] = [
+    { label: "Todos", total: all },
+    ...(["pending", "paid", "shipped", "delivered"] as const).map((value) => ({ value, label: statusLabels[value], total: countOf(value) })),
+    ...(["declined", "error", "voided", "cancelled"] as const).filter((value) => countOf(value) > 0)
+      .map((value) => ({ value, label: statusLabels[value], total: countOf(value) })),
+  ];
   const pageLink = (value: number) => `/admin?${new URLSearchParams({ ...(status ? { status } : {}), page: String(value) })}`;
   return <>
     <PageHeading title="Pedidos" description="Consulta pagos, prepara los envíos y revisa las incidencias." />
@@ -52,17 +60,20 @@ export default async function OrdersPage({ searchParams }: {
         </li>)}
       </ul></CardContent>
     </Card>}
-    <form className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
-      <Field className="sm:max-w-64"><FieldLabel htmlFor="order-status">Estado del pedido</FieldLabel>
-        <Select name="status" defaultValue={status ?? "all"}>
-          <SelectTrigger id="order-status" className="min-h-11 w-full border-foreground/60 bg-card"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectGroup><SelectItem value="all">Todos los estados</SelectItem>
-            {ORDER_STATUSES.map((value) => <SelectItem key={value} value={value}>{statusLabels[value]}</SelectItem>)}
-          </SelectGroup></SelectContent>
-        </Select>
-      </Field>
-      <Button type="submit" variant="outline" className="min-h-11 bg-card"><Filter aria-hidden="true" />Filtrar pedidos</Button>
-    </form>
+    <nav aria-label="Filtrar pedidos por estado" className="mb-6 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+        {tabs.map((tab) => {
+          const active = tab.value === status;
+          return <li key={tab.label}>
+            <Link href={tab.value ? `/admin?status=${tab.value}` : "/admin"} aria-current={active ? "page" : undefined}
+              className={`flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium whitespace-nowrap ${active ? "border-lago bg-lago text-white" : "border-border bg-card text-foreground hover:border-lago"}`}>
+              {tab.label}
+              <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${active ? "bg-white/20" : "bg-muted text-muted-foreground"}`}>{tab.total}</span>
+            </Link>
+          </li>;
+        })}
+      </ul>
+    </nav>
     {rows.some((order) => order.alert) && <div className="mb-6 grid gap-3">{rows.slice(0, 50).filter((order) => order.alert).map((order) =>
       <OrderAlert key={order.id} id={order.id} alert={order.alert} reference={order.reference} />)}</div>}
     <Card className="gap-0">

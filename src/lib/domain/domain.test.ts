@@ -80,9 +80,10 @@ describe("estados", () => {
     expect(canTransition("delivered", "cancelled")).toBe(false);
   });
   it("exige guía y limita los cambios manuales", () => {
-    expect(() => assertAdminTransition("paid", "shipped", "")).toThrow();
+    expect(() => assertAdminTransition("pending", "shipped")).toThrow();
     expect(() => assertAdminTransition("pending", "paid")).toThrow();
-    expect(() => assertAdminTransition("paid", "shipped", "GUIA-EJEMPLO")).not.toThrow();
+    expect(() => assertAdminTransition("paid", "shipped")).not.toThrow();
+    expect(() => assertAdminTransition("paid", "delivered")).toThrow();
     expect(() => assertAdminTransition("shipped", "delivered")).not.toThrow();
   });
 });

@@ -18,11 +18,10 @@ export function canTransition(from: OrderState, to: OrderState): boolean {
   return transitions[from].includes(to);
 }
 
-export function assertAdminTransition(from: OrderState, to: OrderState, trackingNumber?: string): void {
+export function assertAdminTransition(from: OrderState, to: OrderState): void {
   if (!["shipped", "delivered", "cancelled"].includes(to) || !canTransition(from, to)) {
     throw new DomainError("Ese cambio de estado no está permitido.");
   }
-  if (to === "shipped" && !trackingNumber?.trim()) throw new DomainError("Escribe el número de guía.");
 }
 
 export function paymentTransition(from: OrderState, status: PaymentState): OrderState {

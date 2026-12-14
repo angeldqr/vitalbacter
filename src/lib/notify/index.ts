@@ -82,8 +82,9 @@ export async function notifyShippedOrder(order: Order): Promise<void> {
     [
       `Hola, ${order.firstName}:`, "",
       `Despachamos tu pedido ${order.reference} por InterRapidísimo.`,
-      `Número de guía: ${order.trackingNumber}`,
-      "Puedes rastrearlo en interrapidisimo.com con ese número.",
+      ...(order.trackingNumber
+        ? [`Número de guía: ${order.trackingNumber}`, "Puedes rastrearlo en interrapidisimo.com con ese número."]
+        : ["Si necesitas el número de guía, respóndenos este correo o escríbenos por WhatsApp."]),
       "Llega entre 3 y 5 días hábiles, según el destino.",
       ENVIO,
       "Al recibirlo, revisa que el frasco tenga el sello de seguridad intacto.", "",
