@@ -2,7 +2,7 @@
 
 import { createAuthClient } from "better-auth/react";
 import { useState } from "react";
-import { ChevronDown, LogOut, Store, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Settings, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ export function LogoutButton() {
       <DropdownMenuLabel>Administración de la tienda</DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
+        <DropdownMenuItem asChild className="min-h-11"><Link href="/admin/cuenta"><Settings aria-hidden="true" />Ajustes de la cuenta</Link></DropdownMenuItem>
         <DropdownMenuItem asChild className="min-h-11"><Link href="/"><Store aria-hidden="true" />Ver tienda</Link></DropdownMenuItem>
         <DropdownMenuItem onSelect={() => { void logout(); }} disabled={pending} className="min-h-11">
           <LogOut aria-hidden="true" />Cerrar sesión
