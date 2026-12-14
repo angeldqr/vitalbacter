@@ -19,6 +19,7 @@ Configura:
 | `NEXT_PUBLIC_SITE_URL` | `https://<tu-dominio>`, sin ruta adicional. |
 | `BETTER_AUTH_URL` | La misma URL pública con HTTPS. |
 | `BETTER_AUTH_SECRET` | Secreto aleatorio de al menos 32 caracteres. |
+| `BETTER_AUTH_API_KEY` | Opcional. Clave del panel de Better Auth Dash; solo servidor. |
 | `WOMPI_ENV` | `sandbox` o `production`. |
 | `NEXT_PUBLIC_WOMPI_PUBLIC_KEY` | Llave pública del ambiente elegido. |
 | `WOMPI_INTEGRITY_SECRET` | Firma del enlace de pago. Solo servidor. |
