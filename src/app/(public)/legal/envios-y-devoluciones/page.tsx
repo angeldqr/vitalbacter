@@ -13,9 +13,9 @@ export default function EnviosYDevoluciones() {
     <LegalPage title="Envíos y devoluciones">
       <h2>Envíos</h2>
       <ul>
-        <li>Enviamos a toda Colombia desde Barranquilla, por InterRapidísimo.</li>
+        <li>Enviamos a toda Colombia desde Barranquilla.</li>
         <li>El valor del envío va por cuenta del cliente. Se paga contra entrega, al recibir el paquete; depende de la ciudad de destino y lo cobra la transportadora.</li>
-        <li>Cuando despachamos el pedido le enviamos el número de guía para que lo rastree en InterRapidísimo.</li>
+        <li>Cuando despachamos el pedido le enviamos el número de guía para que lo rastree con la transportadora.</li>
         <li>Su pedido llega entre 3 y 5 días hábiles después de confirmado el pago, según el destino.</li>
         <li>Revise el paquete al recibirlo. Si llega dañado o incompleto, avísenos de inmediato por <Link href="/legal/pqrs">PQRS</Link>.</li>
       </ul>

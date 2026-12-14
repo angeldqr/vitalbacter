@@ -14,7 +14,7 @@ Textos base para cada sección. Tono positivo y comercial: se destacan la acció
 - Título: **Vital Bacter H2O**
 - Bajada: Agua iónicamente fortalecida con plata coloidal. Hecha en Barranquilla, con envíos a toda Colombia.
 - Botón: Ver productos
-- Datos de confianza: Pago con Nequi, Daviplata, PSE o tarjeta · Envío por InterRapidísimo · Atención por WhatsApp
+- Datos de confianza: Pago con Nequi, Daviplata, PSE o tarjeta · Envíos a toda Colombia · Atención por WhatsApp
 
 ## ¿Qué es la plata coloidal?
 
@@ -56,13 +56,13 @@ No. Es de uso externo y las gárgaras se hacen sin tragar. Tomar plata de forma 
 Al confirmar el pedido se abre la pasarela segura de Wompi, donde puede pagar con Nequi, Daviplata, PSE (cuentas bancarias) o tarjeta.
 
 **¿Cuánto cuesta el envío?**
-El envío se hace por InterRapidísimo y el flete se paga contra entrega, al recibir el paquete. El valor depende de la ciudad de destino.
+El envío se paga contra entrega, al recibir el paquete. El valor depende de la ciudad de destino.
 
 **¿A dónde envían?**
 A toda Colombia, desde Barranquilla. **[confirmar si hay envíos internacionales]**
 
 **¿Cómo sé que mi pedido salió?**
-Cuando el pedido se despacha, le enviamos el número de guía para que pueda rastrearlo en InterRapidísimo.
+Cuando el pedido se despacha, le enviamos el número de guía para que pueda rastrearlo con la transportadora.
 
 **¿Tiene registro sanitario?**
 **[confirmar con el dueño. Si existe, publicar el número; si no existe, no mencionar registro.]**

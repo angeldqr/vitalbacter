@@ -14,7 +14,7 @@ type Props = {
   address: string; city: string; department: string; notes: string | null;
 };
 
-const ENVIO = "El valor del envío lo pagas contra entrega a InterRapidísimo, al recibir el paquete.";
+const ENVIO = "El valor del envío lo pagas contra entrega al recibir el paquete.";
 
 function templates(p: Props) {
   const list: { topic: string; label: string; text: string }[] = [];
@@ -24,7 +24,7 @@ function templates(p: Props) {
   });
   if (p.trackingNumber) list.push({
     topic: "aviso de despacho", label: "Avisar despacho con la guía",
-    text: `Hola, ${p.firstName}. Tu pedido ${p.reference} ya salió por InterRapidísimo. Número de guía: ${p.trackingNumber}. Llega entre 3 y 5 días hábiles. ${ENVIO} Al recibirlo, revisa que el frasco tenga el sello intacto.`,
+    text: `Hola, ${p.firstName}. Tu pedido ${p.reference} ya salió. Número de guía: ${p.trackingNumber}. Llega entre 3 y 5 días hábiles. ${ENVIO} Al recibirlo, revisa que el frasco tenga el sello intacto.`,
   });
   if (["shipped", "delivered"].includes(p.status)) list.push({
     topic: "seguimiento de la entrega", label: "Preguntar si lo recibió",
@@ -54,7 +54,7 @@ export function OrderContact(props: Props) {
     ].filter(Boolean).join("\n");
     try {
       await navigator.clipboard.writeText(text);
-      toast.success("Datos copiados. Pégalos al crear la guía en InterRapidísimo.");
+      toast.success("Datos copiados. Pégalos al crear la guía con la transportadora.");
     } catch {
       toast.error("No se pudieron copiar. Selecciona los datos manualmente.");
     }

@@ -32,13 +32,13 @@ export const FAQ = [
   {
     pregunta: "¿Cuánto cuesta el envío?",
     respuesta:
-      "El valor del envío va por cuenta del cliente. Se paga contra entrega a InterRapidísimo, al recibir el paquete, y depende de la ciudad de destino.",
+      "El valor del envío va por cuenta del cliente. Se paga contra entrega al recibir el paquete, y depende de la ciudad de destino.",
   },
   { pregunta: "¿A dónde envían?", respuesta: "A toda Colombia, desde Barranquilla." },
   {
     pregunta: "¿Cómo sé que mi pedido salió?",
     respuesta:
-      "Cuando el pedido se despacha, le enviamos el número de guía para que pueda rastrearlo en InterRapidísimo.",
+      "Cuando el pedido se despacha, le enviamos el número de guía para que pueda rastrearlo con la transportadora.",
   },
 ] as const;
 

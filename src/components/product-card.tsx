@@ -82,7 +82,7 @@ export function ProductCard({ product }: { product: Product }) {
             <DialogDescription className="mt-3 text-base text-marino/85">
               {product.shortDescription || "Producto de uso externo. No ingerir."}
             </DialogDescription>
-            <p className="mt-2 text-sm text-marino/75">El envío se paga contra entrega a InterRapidísimo.</p>
+            <p className="mt-2 text-sm text-marino/75">El envío se paga contra entrega al recibir el paquete.</p>
             <div className="mt-6">
               <AddToCartButton productId={product.id} stock={product.stock} name={product.name} withQuantity onAdded={cerrar} />
             </div>

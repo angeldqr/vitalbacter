@@ -67,7 +67,7 @@ async function Detalle({ params }: { params: PageProps<"/productos/[slug]">["par
           </Badge>
           <h1 className={`${titulo} mt-4`}>{p.name}</h1>
           <p className="mt-5 font-heading text-4xl font-semibold tracking-tight text-marino tabular-nums">{formatCop(p.priceCop)}</p>
-          <p className="mt-1 text-base text-acero">El envío se paga contra entrega a InterRapidísimo.</p>
+          <p className="mt-1 text-base text-acero">El envío se paga contra entrega al recibir el paquete.</p>
           <div className="mt-6 max-w-sm">
             <AddToCartButton productId={p.id} stock={p.stock} name={p.name} withQuantity />
           </div>

@@ -38,8 +38,7 @@ export default function QuienesSomos() {
       <p>
         En diciembre de 2026 retomamos el proyecto con la misma receta y la misma forma de trabajar: preparación
         cuidadosa, frascos sellados y trato directo con cada persona. La diferencia es que ahora puede comprar en
-        línea, pagar de forma segura con Wompi y recibir su pedido en cualquier lugar de Colombia por
-        InterRapidísimo.
+        línea, pagar de forma segura con Wompi y recibir su pedido en cualquier lugar de Colombia.
       </p>
       <p>
         Seguimos siendo un emprendimiento pequeño. Cuando nos escribe, le responde directamente Mario.

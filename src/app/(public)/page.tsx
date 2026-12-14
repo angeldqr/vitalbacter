@@ -19,7 +19,7 @@ export default function Home() {
       <section id="productos" aria-labelledby="titulo-productos" className="border-y border-border bg-blanco">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-12 md:py-24">
           <div className="md:sticky md:top-28 md:col-span-4 md:self-start">
-            <SectionHeading id="titulo-productos" intro="En la tienda solo paga el producto. El envío se paga contra entrega a InterRapidísimo.">
+            <SectionHeading id="titulo-productos" intro="En la tienda solo paga el producto. El envío se paga contra entrega al recibir el paquete.">
               Productos
             </SectionHeading>
           </div>

@@ -115,7 +115,7 @@ export function MiniCart({ products, total }: { products?: CatalogItem[]; total:
                   <span>Total productos</span>
                   <strong className="font-heading tracking-tight text-2xl font-semibold tabular-nums">{formatCop(suma)}</strong>
                 </p>
-                <p className="mt-1 text-sm text-marino/75">El envío se paga contra entrega a InterRapidísimo.</p>
+                <p className="mt-1 text-sm text-marino/75">El envío se paga contra entrega al recibir el paquete.</p>
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <Button asChild variant="outline" size="xl" className="px-3">
                     <Link href="/carrito" onClick={cerrar}>

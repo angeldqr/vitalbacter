@@ -50,7 +50,7 @@ export default function Privacidad() {
       <h2>Con quién compartimos sus datos</h2>
       <ul>
         <li>Wompi, para procesar el pago.</li>
-        <li>InterRapidísimo, para entregar el paquete.</li>
+        <li>Empresas de mensajería y transporte, para entregar el paquete.</li>
         <li>
           Google (Gmail), para enviarle por correo la confirmación del pago y el número de guía. Google puede procesar
           estos datos en servidores fuera de Colombia, con medidas de seguridad propias.

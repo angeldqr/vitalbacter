@@ -19,7 +19,7 @@ const atkinson = Atkinson_Hyperlegible_Next({
 });
 
 const description =
-  "Agua iónicamente fortalecida con plata coloidal, hecha en Barranquilla. Envíos a toda Colombia por InterRapidísimo. Producto de uso externo.";
+  "Agua iónicamente fortalecida con plata coloidal, hecha en Barranquilla. Envíos a toda Colombia. Producto de uso externo.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

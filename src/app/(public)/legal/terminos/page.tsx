@@ -31,7 +31,7 @@ export default function Terminos() {
         <li>Los precios están en pesos colombianos (COP). El vendedor es persona natural no responsable de IVA, por lo que los precios no incluyen ni cobran IVA.</li>
         <li>El pago se hace en la pasarela Wompi, con Nequi, Daviplata, PSE o tarjeta, según estén disponibles.</li>
         <li>El pedido queda confirmado cuando la pasarela aprueba el pago. Si el pago es rechazado, el pedido no se despacha. Si ve un débito en su cuenta, escríbanos por PQRS con su número de pedido y lo revisamos.</li>
-        <li>El valor mostrado en la tienda incluye solo los productos. El valor del envío va por cuenta del cliente y se paga contra entrega a InterRapidísimo.</li>
+        <li>El valor mostrado en la tienda incluye solo los productos. El valor del envío va por cuenta del cliente y se paga contra entrega al recibir el paquete.</li>
       </ul>
 
       <h2>Envío, retracto y reversión del pago</h2>

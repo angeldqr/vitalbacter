@@ -108,6 +108,7 @@ export function SiteFooter() {
           Producto de uso externo. No reemplaza la consulta médica. Manténgase fuera del alcance de los niños.
         </p>
         <p className="mt-2 text-base text-niebla/80">Vital Bacter, Barranquilla, Colombia</p>
+        <p className="mt-5 border-t border-niebla/15 pt-4 text-sm text-niebla/60">Sitio web desarrollado por Ángel Quintero</p>
       </div>
     </footer>
   );

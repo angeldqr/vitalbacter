@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 type Channel = { name: string; send: () => Promise<void> };
 export type NoticeItem = { name: string; quantity: number; unitPriceCop: number };
 
-const ENVIO = "El valor del envío va por cuenta del cliente y se paga contra entrega a InterRapidísimo, al recibir el paquete.";
+const ENVIO = "El valor del envío va por cuenta del cliente y se paga contra entrega al recibir el paquete.";
 const money = (value: number) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(value);
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
 const adminLink = (order: Order) => (site() && order.id ? `${site()}/admin/pedidos/${order.id}` : "");
@@ -81,9 +81,9 @@ export async function notifyShippedOrder(order: Order): Promise<void> {
     order.email, "Tu pedido fue enviado | Vital Bacter",
     [
       `Hola, ${order.firstName}:`, "",
-      `Despachamos tu pedido ${order.reference} por InterRapidísimo.`,
+      `Despachamos tu pedido ${order.reference}.`,
       ...(order.trackingNumber
-        ? [`Número de guía: ${order.trackingNumber}`, "Puedes rastrearlo en interrapidisimo.com con ese número."]
+        ? [`Número de guía: ${order.trackingNumber}`, "Puedes rastrearlo en la página de la transportadora con ese número."]
         : ["Si necesitas el número de guía, respóndenos este correo o escríbenos por WhatsApp."]),
       "Llega entre 3 y 5 días hábiles, según el destino.",
       ENVIO,

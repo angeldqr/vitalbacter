@@ -21,7 +21,7 @@ export async function Envios() {
         </div>
       ) : (
         <p className="mt-3 max-w-[62ch] text-acero">
-          Hemos enviado a Barranquilla y a otras ciudades del país. Cada pedido sale con número de guía de InterRapidísimo
+          Hemos enviado a Barranquilla y a otras ciudades del país. Cada pedido sale con número de guía de la transportadora
           para que pueda rastrearlo.
         </p>
       )}

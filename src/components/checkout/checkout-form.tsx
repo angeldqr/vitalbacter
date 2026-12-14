@@ -383,7 +383,7 @@ export function CheckoutForm({ products }: { products: CatalogItem[] }) {
             <span>Total productos</span>
             <strong className="font-heading tracking-tight text-3xl font-semibold text-marino">{formatCop(total)}</strong>
           </p>
-          <p className="mt-4 rounded-md bg-escarcha p-3 font-semibold">El valor del envío va por cuenta del cliente y se paga contra entrega a InterRapidísimo.</p>
+          <p className="mt-4 rounded-md bg-escarcha p-3 font-semibold">El valor del envío va por cuenta del cliente y se paga contra entrega al recibir el paquete.</p>
           <Button type="submit" size="xl" className="mt-6 w-full" disabled={enviando}>
             {enviando ? "Creando su pedido…" : "Ir a pagar"}
           </Button>

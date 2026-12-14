@@ -116,7 +116,7 @@ export function CartView({ products }: { products: CatalogItem[] }) {
             <strong className="font-heading tracking-tight text-3xl font-semibold text-marino">{formatCop(total)}</strong>
           </p>
           <Separator className="my-4" />
-          <p className="text-marino/85">El envío se paga contra entrega a InterRapidísimo, al recibir el paquete.</p>
+          <p className="text-marino/85">El envío se paga contra entrega al recibir el paquete.</p>
           {rows.length > 0 ? (
             <Button asChild size="xl" className="mt-6 w-full">
               <Link href="/checkout">Continuar con el pedido</Link>
